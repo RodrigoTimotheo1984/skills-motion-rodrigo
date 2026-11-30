@@ -32,16 +32,18 @@ Leia o cabeçalho de cada ferramenta antes de usar. Rode os comandos a partir da
 
 1. **Referência antes de criar.** Nunca comece um vídeo sem saber como ele deve parecer. Se não vier referência, peça (veja "Pedir referências"). Se a pessoa não tiver, proponha você duas ou três direções com exemplos concretos e deixe escolher.
 2. **O material manda.** A cor, o ritmo, a tipografia e o tom saem do que foi enviado (a arte, a marca, a filmagem, a música, o público). Template é ponto de partida, nunca resultado.
-3. **Arte recebida é referência, não é o vídeo.** Card, post, Story, Feed, PSD: nunca "anime o arquivo" (fazer a peça pronta entrar em cascata ou dar zoom nela não é motion). A arte diz o produto, os textos, as cores, a tipografia e a hierarquia; com os **assets** dela (foto do produto recortada, título em letra desenhada, logo, ornamentos, texturas) você cria um motion novo, com cenas, câmera, profundidade e pós-processamento (glow, bloom, partículas, luz, grão), como faria uma produtora. Se o vídeo parar em qualquer quadro e parecer o post estático, está errado.
-4. **Uma ideia por vídeo.** Antes de abrir o código, escreva o conceito numa frase ("os serviços empilham na tela, um por batida"). Se não couber numa frase, ainda não é um conceito.
-5. **Quem pede só decide.** Toda pergunta vem com opções prontas para escolher. Nunca peça para alguém cortar, converter, renomear, baixar ou mover arquivo: isso é trabalho seu.
-6. **Se vire antes de perguntar.** Faltou programa, instale. Não sabe fazer, pesquise e tente. Só peça ajuda depois de tentar de verdade, e diga o que tentou e o erro exato.
-7. **Não invente fato.** Nome, número, preço, data, cargo e slogan vêm do material. O que não der para confirmar, pergunte.
-8. **Avise antes de gastar.** Geração de voz, música ou imagem por IA gasta créditos: peça o OK antes.
-9. **Olhe antes de mostrar.** Confira a folha e os quadros extraídos (etapa 7). Se o ambiente impedir a inspeção visual ou sonora, diga o que ficou pendente.
-10. **Editável não abriu? Pare e avise.** Se um PSD, AI, PDF, SVG, InDesign ou qualquer arquivo editável não abrir, ou abrir sem as camadas, diga qual arquivo, o motivo exato e o que a pessoa pode mandar (PSD salvo com "Maximizar compatibilidade", .ai com "Criar arquivo compatível com PDF", PDF ou SVG exportado). **Nunca troque por PNG/JPG achatado sem o OK dela:** perder as camadas muda o motion. O `importar.py` sai com código 2 nesse caso. Anexo de chat tem limite de tamanho; arquivo grande vem por link do Drive, que não tem limite.
+3. **Use todos os seus poderes, sempre.** Tudo parte de você; quem pede é o cliente, não o diretor. **Visão:** olhe cada asset em tamanho real, não a miniatura. **Análise:** meça (resolução, nitidez, o que está escondido atrás de quê, tamanho da marca, se o fundo é liso). **Pesquisa:** busque referências e técnicas antes de criar. **Ferramentas:** segmentação, geração ou ampliação de imagem, o que o ambiente tiver. Não espere o cliente apontar o que você mesmo podia ver.
+4. **Fiel à peça: sugerir pode, mudar sozinho não.** Cor, marca, foto, tipografia e textos da peça não mudam. Recriar algo **idêntico** para ganhar resolução ou movimento (a parede no mesmo degradê, o logo em vetor) é permitido se passar na régua de similaridade (`comparar.py`). Acrescentar elemento (símbolo, padrão, partícula de outra cor), trocar foto, mudar cor ou fonte é **sugestão**: entra na proposta com o porquê e só vai para o vídeo com o OK.
+5. **Arte recebida é referência, não é o vídeo.** Card, post, Story, Feed, PSD: nunca "anime o arquivo" (fazer a peça pronta entrar em cascata ou dar zoom nela não é motion). A arte diz o produto, os textos, as cores, a tipografia e a hierarquia; com os **assets** dela (foto do produto recortada, título em letra desenhada, logo, ornamentos, texturas) você cria um motion novo, com cenas, câmera, profundidade e pós-processamento (glow, bloom, partículas, luz, grão), como faria uma produtora. Se o vídeo parar em qualquer quadro e parecer o post estático, está errado.
+6. **Uma ideia por vídeo.** Antes de abrir o código, escreva o conceito numa frase ("os serviços empilham na tela, um por batida"). Se não couber numa frase, ainda não é um conceito.
+7. **Quem pede só decide.** Toda pergunta vem com opções prontas para escolher. Nunca peça para alguém cortar, converter, renomear, baixar ou mover arquivo: isso é trabalho seu.
+8. **Se vire antes de perguntar.** Faltou programa, instale. Não sabe fazer, pesquise e tente. Só peça ajuda depois de tentar de verdade, e diga o que tentou e o erro exato.
+9. **Não invente fato.** Nome, número, preço, data, cargo e slogan vêm do material. O que não der para confirmar, pergunte.
+10. **Avise antes de gastar.** Geração de voz, música ou imagem por IA gasta créditos: peça o OK antes.
+11. **Olhe antes de mostrar.** Confira a folha e os quadros extraídos (etapa 7). Se o ambiente impedir a inspeção visual ou sonora, diga o que ficou pendente.
+12. **Editável não abriu? Pare e avise.** Se um PSD, AI, PDF, SVG, InDesign ou qualquer arquivo editável não abrir, ou abrir sem as camadas, diga qual arquivo, o motivo exato e o que a pessoa pode mandar (PSD salvo com "Maximizar compatibilidade", .ai com "Criar arquivo compatível com PDF", PDF ou SVG exportado). **Nunca troque por PNG/JPG achatado sem o OK dela:** perder as camadas muda o motion. O `importar.py` sai com código 2 nesse caso. Anexo de chat tem limite de tamanho; arquivo grande vem por link do Drive, que não tem limite.
 
-Quando a pessoa pedir **modo direto**, escolha a direção, registre as suposições e avance pelas duas paradas sem aguardar OK. A regra 10 vale também no modo direto: editável que não abre é motivo de parar e avisar. Mantenha a conferência da prévia e do final. Ainda peça dados indispensáveis e autorização para gastos ou publicação, se faltarem.
+Quando a pessoa pedir **modo direto**, escolha a direção, registre as suposições e avance pelas duas paradas sem aguardar OK. A regra 12 vale também no modo direto: editável que não abre é motivo de parar e avisar. Mantenha a conferência da prévia e do final. Ainda peça dados indispensáveis e autorização para gastos ou publicação, se faltarem.
 
 ## Pedir referências
 
@@ -66,7 +68,7 @@ Ele baixa, descompacta, converte tudo e **apaga o original de `entrada/`** depoi
 
 Diga em poucas linhas:
 - **Tipo de vídeo** (veja [`referencias/tipos-e-formato.md`](referencias/tipos-e-formato.md)): lista de serviços, aviso com data, produto ou entrega com número, cobertura de evento, pessoa falando para a câmera, explicativo. Se não couber, proponha a estrutura.
-- **Nível de tema:** padrão da marca (veio só texto), inspirado na arte (veio card ou layout: tire dela as cores e a hierarquia) ou motion a partir da arte (veio PSD, card ou layout: a arte é a referência e a fonte dos assets; o vídeo é uma criação nova com eles, nunca a peça estática animada; veja a regra 3).
+- **Nível de tema:** padrão da marca (veio só texto), inspirado na arte (veio card ou layout: tire dela as cores e a hierarquia) ou motion a partir da arte (veio PSD, card ou layout: a arte é a referência e a fonte dos assets; o vídeo é uma criação nova com eles, nunca a peça estática animada; veja as regras 4 e 5).
 - **O que falta** para fazer.
 
 ### 2. Ler o anúncio e propor (primeira parada)
@@ -83,14 +85,25 @@ Não peça briefing antes: **leia o material e mande uma proposta pronta**. Quem
 
 **c) Objetivo em uma frase.** Ex.: "fazer quem assiste escolher um sabor e lembrar de encomendar no balcão da loja". Tudo no roteiro serve a ele, e **a ação final ganha tempo de leitura** (0,4 s por palavra + 1 s), não sobra.
 
-**d) Conceito** numa frase e de onde ele saiu do material.
+**d) Pesquisa de referências criativas** (antes de qualquer ideia sua). Busque anúncios e motions do mesmo assunto e da mesma época: Behance, Dribbble, Pinterest, Canva (modelos de vídeo), Motionographer, Vimeo, anúncios no YouTube e no Instagram, a biblioteca de anúncios da Meta. Ex.: "chocotone encomenda motion", "panettone ad", "christmas bakery reel", "food motion design". Escolha de 3 a 5 que sejam bons de verdade, faça o raio-x de cada um (veja "Pedir referências") e diga **o que vai levar de cada um** (um movimento de câmera, uma transição, um tratamento de luz, um jeito de mostrar o produto). Cite os links. Se a rede bloquear a busca, diga quais sites falharam e use o repertório de `externos/LEIA-ME.md` e o seu.
 
-**e) Roteiro de planos**, com uma tabela de tempo, função (vontade, escolha, prova, ação), plano, texto e efeito. Regras:
+**e) Auditoria dos assets** (antes do roteiro: é ela que diz o que o roteiro pode pedir). Uma tabela com **cada** asset, o que você mediu e o veredito (✅ aprovado, ⚠️ com limite, ❌ reprovado), com o motivo:
+- **Produto:** tamanho em px e zoom máximo (~2x); nitidez; **o que está escondido** atrás de outro objeto. Num grupo de produtos, o que está colado sai **junto**; produto com parte escondida **nunca** aparece sozinho (ficaria faltando pedaço). Recorte só é aprovado depois de conferido em tamanho real sobre xadrez e sobre preto (furo, mordida, borda serrilhada, pedaço do vizinho).
+- **Fundo:** liso ou com textura? Dá para refazer igual em alta, estender, dar movimento (luz andando, desfoque)? Acrescentar algo (partícula, símbolo da marca como padrão) é sugestão (regra 4).
+- **Marca:** logo em vetor? Que tamanho ele tem na peça e quanto pode crescer no vídeo?
+- **Textos e tipografia:** a fonte está disponível (Google Fonts, arquivo enviado) ou só existe como imagem? Até quanto amplia?
+- **Ornamentos:** vetor ou imagem?
+Só use no roteiro o que passou. O que reprovou e faria diferença vira pedido (foto original, arquivo da fonte) nos itens h e i.
+
+**f) Estratégia e conceito.** Da auditoria e da pesquisa sai a estratégia de venda: qual asset é o herói, o que dá vontade, o que mostra o argumento, onde a ação fica. Depois, o conceito numa frase e de onde ele saiu (do material e de qual referência).
+
+**g) Roteiro de planos**, com uma tabela de tempo, função (vontade, escolha, prova, ação), plano, texto e efeito. Regras:
+- **Cada plano existe por um motivo de venda.** Sequência, desfile, troca rápida: só se a estratégia pedir. Plano de produto fica **pelo menos 2 s** na tela; o vídeo respira.
 - **Teste do card:** congele qualquer quadro; se parecer a peça original, o roteiro está errado. Monte composições novas com os assets: produto recortado grande e outro pequeno atrás, um item por vez, closes, a mesa se montando, câmera explorando.
 - **Escolha os efeitos olhando o catálogo** (`efeitos/LEIA-ME.md`) e diga quais usa e por que os outros não servem. Se nenhum servir, pesquise (veja `externos/LEIA-ME.md` e referências de motion) e proponha um efeito novo.
 - **Pós-processamento** com motivo: glow, partículas, luz, profundidade, grão (veja `referencias/oficio.md`).
 
-**f) Material: o que limita e o que dá para melhorar.** Meça o tamanho do produto no material (em px) e compare com o zoom que o roteiro pede: acima de ~2x, borra. Ofereça caminhos, do melhor para o pior:
+**h) Material: o que limita e o que dá para melhorar.** Meça o tamanho do produto no material (em px) e compare com o zoom que o roteiro pede: acima de ~2x, borra. Ofereça caminhos, do melhor para o pior:
 1. Pedir a foto original do ensaio em resolução cheia, ou o logo em vetor.
 2. **Se o agente gera imagem** (o Codex gera; o Claude Code não): ampliar ou refazer o close do produto e passar pela **régua de similaridade** abaixo. O produto precisa continuar sendo o mesmo (forma, cobertura, selo, cor); imagem gerada nunca inventa produto, pessoa ou lugar.
 3. Ampliação local por IA, se o ambiente tiver, com a mesma régua.
@@ -105,9 +118,20 @@ Ela entra no vídeo só se cumprir as três condições:
 Abaixo disso, gere de novo ou desista da imagem. Aprovada, **mostre a folha de comparação** à pessoa com a nota e peça o OK antes de usar.
 4. Trabalhar no limite (zoom de até ~2x) e dizer o que isso custa ao roteiro.
 
-**g) Perguntas que mudam o vídeo**, com opções, no máximo três: o que o material não diz e que o roteiro precisa (qual produto é qual sabor, prazo, preço), o áudio (locução e trilha, só trilha, sem áudio) e a trilha, se houver (duas ou três candidatas com trecho de até 20 s).
+**i) Perguntas que mudam o vídeo**, com opções, no máximo três: o que o material não diz e que o roteiro precisa (qual produto é qual sabor, prazo, preço), o áudio (locução e trilha, só trilha, sem áudio) e a trilha, se houver (duas ou três candidatas com trecho de até 20 s).
+
+**j) Storyboard aprovado pelo agente de aprovação.** Antes de mandar a proposta, monte um quadro parado por plano (com os assets aprovados, sem animar) e passe pelo agente de aprovação (veja "Agente de aprovação" abaixo). Só manda a proposta com **9 ou mais em todos os critérios**. Isso evita gastar render e a paciência do cliente com o que dava para ver parado.
 
 Fecho da mensagem: *"Se quiser outro caminho, me diga o que quer em poucas palavras; se estiver bom, eu sigo."* Sem resposta, ou em **modo direto**, siga a proposta e registre as suposições.
+
+### Agente de aprovação
+
+Você não aprova o próprio trabalho. Quem cria se apaixona pela ideia e perdoa defeito; foi assim que um chocotone faltando pedaço chegou ao cliente.
+
+- Abra um **revisor separado** (subagente: Agent/Task no Claude Code, outra sessão no Codex) **sem o contexto da criação**. Mande só: o objetivo em uma frase, o roteiro, os quadros (storyboard na etapa 2, quadros da prévia na etapa 7, em tamanho real) e [`referencias/avaliar-qualidade.md`](referencias/avaliar-qualidade.md). Peça que ele seja o diretor de criação mais exigente da produtora: nota de 0 a 10 por critério, o defeito exato (segundo, lugar no quadro) e a correção.
+- Peça também que ele procure **defeito de asset**: produto cortado, faltando pedaço, borda serrilhada, imagem borrada, texto ilegível, marca pequena, quadro parado parecendo a peça original.
+- **Mínimo 9 em todos os critérios.** Abaixo disso, corrija e mande de novo ao revisor. Nota que você mesmo deu não conta.
+- Mostre ao cliente as notas do revisor, não as suas.
 
 ### 3. Texto final e trilha
 
@@ -142,7 +166,7 @@ Confira com `node motor/ferramentas/render.mjs --video <pasta> --conferir` e ren
 
 ### 7. Prévia: segunda parada
 
-Antes de mostrar, abra `videos/<pasta>/saida/_previa_folha.jpg` e extraia quadros dos momentos críticos (`ffmpeg -ss <s> -i videos/<pasta>/saida/_previa.mp4 -frames:v 1 videos/<pasta>/saida/quadro.jpg`). Passe a lista de [`referencias/avaliar-qualidade.md`](referencias/avaliar-qualidade.md) inteira. Dê nota de 0 a 10 em cada critério. Abaixo de 8 em qualquer um, corrija e renderize de novo. Antes de mostrar, refaça o **teste do card** na folha: se algum quadro parecer a peça original, volte ao roteiro. Mande a prévia, a folha e o que conferiu, e espere o OK. Na nuvem, indique os arquivos em `entregas/<pasta>/` e descreva os quadros e tempos em texto.
+Antes de mostrar, abra `videos/<pasta>/saida/_previa_folha.jpg` e extraia quadros dos momentos críticos (`ffmpeg -ss <s> -i videos/<pasta>/saida/_previa.mp4 -frames:v 1 videos/<pasta>/saida/quadro.jpg`). Passe a prévia pelo **agente de aprovação** (acima), com os quadros em tamanho real e a régua de [`referencias/avaliar-qualidade.md`](referencias/avaliar-qualidade.md). Abaixo de 9 em qualquer critério, corrija e renderize de novo. Antes de mostrar, refaça o **teste do card** na folha: se algum quadro parecer a peça original, volte ao roteiro. Mande a prévia, a folha e o que conferiu, e espere o OK. Na nuvem, indique os arquivos em `entregas/<pasta>/` e descreva os quadros e tempos em texto.
 
 Se houver fala e o Whisper estiver disponível, rode `python motor/ferramentas/conferir_fala.py --video <pasta> --final saida/_previa.mp4`. Confira as ocorrências do relatório. Se faltar o modelo e o download estiver fora do escopo, informe o limite da revisão.
 

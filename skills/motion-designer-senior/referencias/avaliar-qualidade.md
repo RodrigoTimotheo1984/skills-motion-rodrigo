@@ -20,7 +20,9 @@ Assista ou extraia quadros a cada 0,5 s com `ffmpeg -i ref.mp4 -vf fps=2,scale=2
 
 Resuma em 4–6 linhas: "cortes a cada ~1,2 s na batida, condensada branca em caixa alta com uma palavra-chave em amarelo, transições por máscara, pouco texto, push lento em todo plano". Isso vira a régua do vídeo.
 
-## Nota da prévia (0 a 10 em cada um; abaixo de 8, corrija)
+## Nota da prévia (0 a 10 em cada um; abaixo de 9, corrija)
+
+Quem dá a nota é o **agente de aprovação** (revisor separado, sem o contexto da criação; veja a `SKILL.md`). Seja duro: 9 é "eu entregaria a um cliente exigente sem pedir desculpa"; 7 é "dá para usar, mas tem defeito visível"; 5 é "parece template".
 
 ### 1. Ideia
 - O conceito cabe numa frase e aparece na tela nos primeiros 2 segundos?
@@ -49,6 +51,8 @@ Resuma em 4–6 linhas: "cortes a cada ~1,2 s na batida, condensada branca em ca
 - A duração pedida não foi ultrapassada.
 
 ### 6. Imagem
+- **Asset íntegro:** nenhum produto cortado, faltando pedaço, com furo, borda serrilhada ou pedaço do vizinho. Confira em tamanho real. Um defeito destes é nota máxima 4 neste critério.
+- Nenhum produto ampliado além do que a resolução aguenta (borrado ou com textura inventada).
 - Cada plano mostra o que a cena diz (o produto, o serviço, o lugar certo).
 - A cor é igual entre os planos (mesmo tratamento, mesmo balanço de branco).
 - Nenhum plano tremido, desfocado ou com marca de terceiro em destaque sem querer.
