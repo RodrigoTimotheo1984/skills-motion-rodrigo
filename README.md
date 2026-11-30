@@ -24,6 +24,18 @@ São três peças:
 2. Mande a marca (logo em PNG, cores, fonte ou peças já publicadas) e peça: "adapte o motor para esta marca".
 3. Mande o material do vídeo (texto, arte, fotos, filmagem) e 1 a 3 referências de que você gosta. O agente devolve roteiro, conceito e prévias de trilha para você aprovar, e depois o vídeo.
 
+## Motion a partir de uma arte (PSD + PNG)
+
+O caminho mais usado pela equipe. Ponha o **PSD editável** e o **PNG exportado** da peça numa pasta do Drive compartilhada como "qualquer pessoa com o link" e peça ao agente: "Faça um motion de 15 s para Reels a partir desta arte: `<link>`". O agente:
+
+1. importa (`importar.py`) e prepara os assets (`preparar_arte.py`): camadas, produto recortado, textos em 2x, vetores em alta;
+2. propõe (leitura da peça, objetivo, auditoria dos assets, roteiro) e pergunta uma coisa por vez, sempre com sugestão;
+3. monta a partir do modelo de referência de qualidade (`motor/modelo-arte/`, a estrutura do chocotone v6 aprovado);
+4. passa storyboard e prévia por um revisor separado (mínimo 9, comparando com a melhor versão);
+5. entrega o MP4 na conversa, com a folha de quadros.
+
+Passo a passo, regras e a lista para conferir o vídeo final: [`skills/motion-designer-senior/SKILL.md`](skills/motion-designer-senior/SKILL.md). A receita com os tempos: [`referencias/motion-de-arte.md`](skills/motion-designer-senior/referencias/motion-de-arte.md).
+
 ## Comece à mão
 
 Precisa de [Node.js 20+](https://nodejs.org) e [ffmpeg](https://ffmpeg.org/download.html).
@@ -85,7 +97,9 @@ Cuidados:
 | `src/efeitos.tsx` | 14 efeitos opcionais: 6 trocas de cena (janela, giro, faixa, círculo, rasgo, adesivo), 4 de detalhe (aproximação, etiqueta, foco nítido, círculo à mão), título dentro das letras, número em rolo, placar de aeroporto, antes e depois. Catálogo em [`efeitos/LEIA-ME.md`](efeitos/LEIA-ME.md) |
 | `src/Padrao.tsx` | Monta o vídeo a partir do `video.json`; `Trilho` cuida de locução, trilha, logo e transições |
 | `ferramentas/importar.py` | Baixa link do Drive (pasta ou arquivo), Dropbox ou link direto e abre qualquer formato: PSD (com as camadas separadas), AI, PDF, SVG, EPS, PNG/JPG/WebP/GIF, HEIC, RAW, vídeo, áudio, DOCX/PPTX/XLSX, fontes e ZIP. Gera um inventário e uma folha com a miniatura de tudo |
-| `ferramentas/render.mjs` | Confere o `video.json`, renderiza na placa de vídeo, nivela o áudio em -14 LUFS e gera a folha de conferência |
+| `ferramentas/preparar_arte.py` | Depois do importador: separa foto, produto recortado, textos (em 2x e linha por linha), vetores, formas e pontos de luz da peça, gera o fundo sem o produto, o manifesto `arte.json` e uma folha para auditar |
+| `src/arte.tsx` | Peças do modelo de arte: estrela com halo, clarão, varredura e pontos de luz, bokeh em 3 planos, grão, vinheta, glow, escrita e entrada por máscara |
+| `ferramentas/render.mjs` | Confere o `video.json`, renderiza na placa de vídeo, nivela o áudio em -14 LUFS e gera a folha de conferência. `--quadros` faz o storyboard parado; `--entregar` copia para `entregas/` com versão web |
 | `ferramentas/converter.mjs` | Padroniza um plano (1080x1920, 30 qps, mesma cor) e gera a tira de quadros |
 | `ferramentas/pausas.mjs` | Mede as pausas da locução para cortar entre as frases |
 | `ferramentas/clipes_de_teste.mjs` | Gera planos sintéticos para os exemplos |

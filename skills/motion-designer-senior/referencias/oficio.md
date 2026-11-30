@@ -53,12 +53,12 @@ O vídeo genérico tem cara de template: degradê roxo-azul, fonte padrão, tudo
 
 ## Motion a partir de uma arte (PSD, card, post)
 
-A arte é briefing, não roteiro de animação. Leia nela: produto, textos, paleta, família tipográfica, ornamentos, hierarquia. Depois desmonte:
+A arte é briefing, não roteiro de animação. A receita que funcionou, com tempos e o porquê de cada batida, está em [`motion-de-arte.md`](motion-de-arte.md) e no modelo `motor/modelo-arte/`. O essencial:
 
-- **Assets:** use as camadas do PSD (`camadas_<peça>.json` do importador) como matéria-prima: foto do produto recortada, título em letra desenhada, logo, brilhos, texturas. Cada asset pode virar cena própria, ganhar escala de herói, entrar em profundidade.
-- **Cenas novas:** gancho com o produto ou com o título, revelação dos itens um a um, fecho com marca e chamada. A composição de cada cena é sua: nada obriga a repetir a posição da arte.
-- **Câmera e profundidade:** planos em camadas com paralaxe (fundo, produto, partículas na frente), push e dolly suaves, foco que muda (desfoque no fundo).
-- **Revelações com assinatura:** máscara, traço desenhado (o swash do título se desenhando), luz que varre, brilho que nasce no ornamento da própria arte.
+- **Assets:** as camadas do PSD (`midia/arte/` do `preparar_arte.py`). O produto entra como **um recorte só** (o do PSD); produtos encostados não se separam, senão sai pedaço faltando.
+- **Herói de luz:** o ornamento da própria arte (estrela, faísca, símbolo) nasce grande, estoura, escreve o título e volta no fecho acendendo a cena.
+- **Câmera de verdade:** descer do cenário até o produto, o produto subir mais perto da câmera, um mergulho rápido com desfoque de movimento, e a câmera andando até o último quadro.
+- **Movimento e escala dão emoção.** Fidelidade à peça vale para cor, texto e marca, não para a composição das cenas.
 
 ### Pós-processamento (o que separa produtora de template)
 

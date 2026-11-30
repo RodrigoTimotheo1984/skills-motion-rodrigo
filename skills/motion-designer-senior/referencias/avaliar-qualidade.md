@@ -22,6 +22,8 @@ Resuma em 4–6 linhas: "cortes a cada ~1,2 s na batida, condensada branca em ca
 
 ## Nota da prévia (0 a 10 em cada um; abaixo de 9, corrija)
 
+Referência de qualidade da equipe: o motion do chocotone v6 (receita em `motion-de-arte.md`). Na primeira versão de um vídeo, compare com ele.
+
 Quem dá a nota é o **agente de aprovação** (revisor separado, sem o contexto da criação; veja a `SKILL.md`). Seja duro: 9 é "eu entregaria a um cliente exigente sem pedir desculpa"; 7 é "dá para usar, mas tem defeito visível"; 5 é "parece template".
 
 ### 0. Impacto (comparado com a melhor versão anterior)
