@@ -51,6 +51,24 @@ O vídeo genérico tem cara de template: degradê roxo-azul, fonte padrão, tudo
 - Texto sobre vídeo sempre com véu (degradê escuro de `noite`) embaixo. `Acabamento` em `pecas.tsx` faz isso.
 - Logo pequeno fixo no canto enquanto há imagem; grande só no cartão final.
 
+## Motion a partir de uma arte (PSD, card, post)
+
+A arte é briefing, não roteiro de animação. Leia nela: produto, textos, paleta, família tipográfica, ornamentos, hierarquia. Depois desmonte:
+
+- **Assets:** use as camadas do PSD (`camadas_<peça>.json` do importador) como matéria-prima: foto do produto recortada, título em letra desenhada, logo, brilhos, texturas. Cada asset pode virar cena própria, ganhar escala de herói, entrar em profundidade.
+- **Cenas novas:** gancho com o produto ou com o título, revelação dos itens um a um, fecho com marca e chamada. A composição de cada cena é sua: nada obriga a repetir a posição da arte.
+- **Câmera e profundidade:** planos em camadas com paralaxe (fundo, produto, partículas na frente), push e dolly suaves, foco que muda (desfoque no fundo).
+- **Revelações com assinatura:** máscara, traço desenhado (o swash do título se desenhando), luz que varre, brilho que nasce no ornamento da própria arte.
+
+### Pós-processamento (o que separa produtora de template)
+
+- **Glow/bloom** nos brilhos, luzinhas, letras claras (duplicar o elemento com `blur` e `mix-blend-mode: screen`).
+- **Partículas** coerentes com o tema (neve, faísca, poeira dourada), em 2 ou 3 profundidades, com desfoque nas da frente.
+- **Luz:** varredura especular sobre o título ou o produto, light leak quente nas trocas, vinheta suave.
+- **Textura:** grão fino animado (não estático), leve aberração cromática só nos picos, se combinar.
+- **Profundidade de campo:** fundo desfocado quando o produto é herói.
+- Tudo com moderação e com motivo: o pós-processamento acompanha a ideia, não vira demonstração de plugin.
+
 ## Efeitos
 
 Catálogo com quando usar e quando evitar: `efeitos/LEIA-ME.md`. Mostruário: `npm run mostruario`.

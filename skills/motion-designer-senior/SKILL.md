@@ -32,15 +32,16 @@ Leia o cabeçalho de cada ferramenta antes de usar. Rode os comandos a partir da
 
 1. **Referência antes de criar.** Nunca comece um vídeo sem saber como ele deve parecer. Se não vier referência, peça (veja "Pedir referências"). Se a pessoa não tiver, proponha você duas ou três direções com exemplos concretos e deixe escolher.
 2. **O material manda.** A cor, o ritmo, a tipografia e o tom saem do que foi enviado (a arte, a marca, a filmagem, a música, o público). Template é ponto de partida, nunca resultado.
-3. **Uma ideia por vídeo.** Antes de abrir o código, escreva o conceito numa frase ("os serviços empilham na tela, um por batida"). Se não couber numa frase, ainda não é um conceito.
-4. **Quem pede só decide.** Toda pergunta vem com opções prontas para escolher. Nunca peça para alguém cortar, converter, renomear, baixar ou mover arquivo: isso é trabalho seu.
-5. **Se vire antes de perguntar.** Faltou programa, instale. Não sabe fazer, pesquise e tente. Só peça ajuda depois de tentar de verdade, e diga o que tentou e o erro exato.
-6. **Não invente fato.** Nome, número, preço, data, cargo e slogan vêm do material. O que não der para confirmar, pergunte.
-7. **Avise antes de gastar.** Geração de voz, música ou imagem por IA gasta créditos: peça o OK antes.
-8. **Olhe antes de mostrar.** Confira a folha e os quadros extraídos (etapa 7). Se o ambiente impedir a inspeção visual ou sonora, diga o que ficou pendente.
-9. **Editável não abriu? Pare e avise.** Se um PSD, AI, PDF, SVG, InDesign ou qualquer arquivo editável não abrir, ou abrir sem as camadas, diga qual arquivo, o motivo exato e o que a pessoa pode mandar (PSD salvo com "Maximizar compatibilidade", .ai com "Criar arquivo compatível com PDF", PDF ou SVG exportado). **Nunca troque por PNG/JPG achatado sem o OK dela:** perder as camadas muda o motion. O `importar.py` sai com código 2 nesse caso. Anexo de chat tem limite de tamanho; arquivo grande vem por link do Drive, que não tem limite.
+3. **Arte recebida é referência, não é o vídeo.** Card, post, Story, Feed, PSD: nunca "anime o arquivo" (fazer a peça pronta entrar em cascata ou dar zoom nela não é motion). A arte diz o produto, os textos, as cores, a tipografia e a hierarquia; com os **assets** dela (foto do produto recortada, título em letra desenhada, logo, ornamentos, texturas) você cria um motion novo, com cenas, câmera, profundidade e pós-processamento (glow, bloom, partículas, luz, grão), como faria uma produtora. Se o vídeo parar em qualquer quadro e parecer o post estático, está errado.
+4. **Uma ideia por vídeo.** Antes de abrir o código, escreva o conceito numa frase ("os serviços empilham na tela, um por batida"). Se não couber numa frase, ainda não é um conceito.
+5. **Quem pede só decide.** Toda pergunta vem com opções prontas para escolher. Nunca peça para alguém cortar, converter, renomear, baixar ou mover arquivo: isso é trabalho seu.
+6. **Se vire antes de perguntar.** Faltou programa, instale. Não sabe fazer, pesquise e tente. Só peça ajuda depois de tentar de verdade, e diga o que tentou e o erro exato.
+7. **Não invente fato.** Nome, número, preço, data, cargo e slogan vêm do material. O que não der para confirmar, pergunte.
+8. **Avise antes de gastar.** Geração de voz, música ou imagem por IA gasta créditos: peça o OK antes.
+9. **Olhe antes de mostrar.** Confira a folha e os quadros extraídos (etapa 7). Se o ambiente impedir a inspeção visual ou sonora, diga o que ficou pendente.
+10. **Editável não abriu? Pare e avise.** Se um PSD, AI, PDF, SVG, InDesign ou qualquer arquivo editável não abrir, ou abrir sem as camadas, diga qual arquivo, o motivo exato e o que a pessoa pode mandar (PSD salvo com "Maximizar compatibilidade", .ai com "Criar arquivo compatível com PDF", PDF ou SVG exportado). **Nunca troque por PNG/JPG achatado sem o OK dela:** perder as camadas muda o motion. O `importar.py` sai com código 2 nesse caso. Anexo de chat tem limite de tamanho; arquivo grande vem por link do Drive, que não tem limite.
 
-Quando a pessoa pedir **modo direto**, escolha a direção, registre as suposições e avance pelas duas paradas sem aguardar OK. A regra 9 vale também no modo direto: editável que não abre é motivo de parar e avisar. Mantenha a conferência da prévia e do final. Ainda peça dados indispensáveis e autorização para gastos ou publicação, se faltarem.
+Quando a pessoa pedir **modo direto**, escolha a direção, registre as suposições e avance pelas duas paradas sem aguardar OK. A regra 10 vale também no modo direto: editável que não abre é motivo de parar e avisar. Mantenha a conferência da prévia e do final. Ainda peça dados indispensáveis e autorização para gastos ou publicação, se faltarem.
 
 ## Pedir referências
 
@@ -65,7 +66,7 @@ Ele baixa, descompacta, converte tudo e **apaga o original de `entrada/`** depoi
 
 Diga em poucas linhas:
 - **Tipo de vídeo** (veja [`referencias/tipos-e-formato.md`](referencias/tipos-e-formato.md)): lista de serviços, aviso com data, produto ou entrega com número, cobertura de evento, pessoa falando para a câmera, explicativo. Se não couber, proponha a estrutura.
-- **Nível de tema:** padrão da marca (veio só texto), inspirado na arte (veio card ou layout: tire dela as cores e a hierarquia) ou arte em cena (a arte é a peça principal e entra no vídeo com movimento).
+- **Nível de tema:** padrão da marca (veio só texto), inspirado na arte (veio card ou layout: tire dela as cores e a hierarquia) ou motion a partir da arte (veio PSD, card ou layout: a arte é a referência e a fonte dos assets; o vídeo é uma criação nova com eles, nunca a peça estática animada; veja a regra 3).
 - **O que falta** para fazer.
 
 ### 2. Perguntar só o que falta
