@@ -21,6 +21,8 @@ export type Dados = {
   tema?: Partial<Tema>;
   assinatura?: { linha1: string; linha2: string };
   transicao?: keyof typeof PASSAGENS | "corte";
+  // false: sem o selo e a barra fixos do motor (vídeo com a marca do cliente desenhada nas próprias cenas)
+  marcaFixa?: boolean;
   // Narração: cada trecho é uma frase. de/ate = quadros no arquivo; em = quadro do vídeo onde entra.
   vo?: { arquivo: string; trechos: { de: number; ate: number; em: number }[] };
   // Trilha: baixa sob a narração, mais alta a partir de sobeEm. Sem narração, usa volumeSemVoz.
@@ -75,8 +77,8 @@ export const Trilho: React.FC<{ dados: Dados; children: React.ReactNode }> = ({ 
           />
         ) : null}
         {children}
-        {f < inicioFechamento ? <Selo /> : null}
-        {f < inicioFechamento ? <BarraMarca /> : null}
+        {f < inicioFechamento && dados.marcaFixa !== false ? <Selo /> : null}
+        {f < inicioFechamento && dados.marcaFixa !== false ? <BarraMarca /> : null}
         {Passagem ? cs.map((c) => <Sequence key={c} from={c - 11} durationInFrames={24}><Passagem /></Sequence>) : null}
       </AbsoluteFill>
     </TemaProvider>

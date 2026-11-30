@@ -275,13 +275,20 @@ def imp_psd(arq, saida, nota):
         i += 1
         nome = f"{i:02d}_{slug(camada.name)}.png"
         im.save(base / nome)
-        texto = None
+        texto = fontes = None
         if camada.kind == "type":
             try:
                 # o Photoshop separa linhas com \r; sem trocar, "Trufado Branco\rBlack" vira "Trufado BrancoBlack"
                 texto = camada.text.replace("\r\n", "\n").replace("\r", "\n").replace("\x03", "\n")
             except Exception:
                 pass
+            try:  # fontes usadas na camada, para recriar o texto em alta com a mesma família
+                fontset = camada.resource_dict["FontSet"]
+                usadas = {r["Font"] for r in camada.engine_dict["StyleRun"]["RunArray"]
+                          for r in [r["StyleSheet"]["StyleSheetData"]] if "Font" in r}
+                fontes = sorted({str(fontset[i]["Name"]).strip("'\"") for i in usadas})
+            except Exception:
+                fontes = None
         vetor = None
         if camada.kind == "smartobject":
             try:
@@ -318,7 +325,8 @@ def imp_psd(arq, saida, nota):
                 alta = None
         camadas.append({"arquivo": nome, "nome": camada.name, "tipo": "vetor" if vetor else camada.kind, "alta": alta,
                         "x": camada.left, "y": camada.top, "largura": camada.width, "altura": camada.height,
-                        "opacidade": round(camada.opacity / 255, 3), "texto": texto})
+                        "opacidade": round(camada.opacity / 255, 3), "texto": texto,
+                        **({"fontes": fontes} if camada.kind == "type" and fontes else {})})
     (base / "camadas.json").write_text(json.dumps({"largura": psd.width, "altura": psd.height, "camadas": camadas},
                                                   ensure_ascii=False, indent=2), encoding="utf-8")
     nota["saidas"].append(base / "camadas.json")
