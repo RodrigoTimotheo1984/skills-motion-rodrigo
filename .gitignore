@@ -11,3 +11,5 @@ videos/[!_]*/
 .env
 *.log
 videos/registro.md
+# vídeos entregues: voltam pela conversa, nunca pelo git
+entregas/

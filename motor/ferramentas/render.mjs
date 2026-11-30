@@ -3,7 +3,8 @@
 // Prévia (meia resolução, rápida):   node motor/ferramentas/render.mjs --video <pasta> --previa
 // Final (1080x1920, ~8 Mbps, -14 LUFS): node motor/ferramentas/render.mjs --video <pasta> --nome AAAA-MM-DD_assunto_reels_v1
 // Só conferir os dados, sem renderizar: node motor/ferramentas/render.mjs --video <pasta> --conferir
-// Na nuvem (Codex web): acrescente --entregar para copiar o vídeo e a folha para entregas/<vídeo>/ (vai para o git).
+// Na nuvem: acrescente --entregar para copiar o vídeo, uma versão web (<= ~12 MB) e a folha para entregas/<vídeo>/
+// (ignorada pelo git). O agente devolve o _web.mp4 pela própria conversa (anexo ou Artifact), nunca por commit.
 //
 // Se a pasta do vídeo tiver Cenas.tsx (exportando "Video" e "total"), ele é usado no lugar da composição padrão.
 // Saída em <vídeo>/saida. A folha de conferência mostra pelo menos um quadro de cada cena.
@@ -165,11 +166,18 @@ rodar(ffmpeg, ["-v", "error", "-y", "-i", final, "-vf",
 console.log(`${final}  ${duracao(ffprobe, final).toFixed(1)} s  ${(fs.statSync(final).size / 1048576).toFixed(1)} MB`);
 console.log(`folha de conferência: ${folha}`);
 
-// --entregar: copia o vídeo e a folha para entregas/<vídeo>/, pasta que vai para o git.
-// Serve para quem roda na nuvem (Codex na web) baixar o resultado pelo GitHub.
+// --entregar: copia o vídeo e a folha para entregas/<vídeo>/ (ignorada pelo git) e faz uma versão web de até ~12 MB,
+// pequena o bastante para voltar pela conversa (anexo ou página de Artifact, que aceitam até ~15 MB por arquivo).
 if (a.entregar) {
   const destino = path.join(RAIZ, "entregas", path.basename(video));
   fs.mkdirSync(destino, { recursive: true });
   for (const arq of [final, folha]) fs.copyFileSync(arq, path.join(destino, path.basename(arq)));
+  const web = path.join(destino, path.basename(final, ".mp4") + "_web.mp4");
+  const seg = Math.max(1, duracao(ffprobe, final));
+  const kbps = Math.max(600, Math.min(6000, Math.floor((11.5 * 8192) / seg) - 160));
+  rodar(ffmpeg, ["-v", "error", "-y", "-i", final, "-c:v", "libx264", "-preset", "medium", "-b:v", `${kbps}k`,
+    "-maxrate", `${Math.floor(kbps * 1.2)}k`, "-bufsize", `${kbps * 2}k`, "-pix_fmt", "yuv420p",
+    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", web]);
   console.log(`entregue em: ${destino}`);
+  console.log(`versão web (para mandar na conversa): ${web}  ${(fs.statSync(web).size / 1048576).toFixed(1)} MB`);
 }

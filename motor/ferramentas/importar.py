@@ -32,6 +32,10 @@ Uso (da raiz do repositório):
   python motor/ferramentas/importar.py --video 2026-01-15_assunto "C:/material/campanha.zip" "C:/material/logo.ai"
   Sem fonte, importa o que já estiver em <vídeo>/entrada/.
 
+Saída com código 2 quando um editável (PSD, AI, PDF, SVG, EPS, Office, InDesign...) não abriu: o agente
+deve PARAR e avisar a pessoa, sem trocar por PNG achatado. Não há limite de tamanho (PSD de 31 MB: 3,5 s).
+Anexo de chat costuma ter limite de tamanho; por isso, material grande vai por link do Drive.
+
 Dependências: pip install pillow pymupdf psd-tools pillow-heif gdown   (opcionais: rawpy py7zr rarfile yt-dlp)
 Precisa de ffmpeg/ffprobe (motor/bin ou PATH).
 """
@@ -269,6 +273,9 @@ def imp_psd(arq, saida, nota):
                                                   ensure_ascii=False, indent=2), encoding="utf-8")
     nota["saidas"].append(base / "camadas.json")
     nota["info"] = f"{psd.width}x{psd.height}, {len(camadas)} camadas visíveis exportadas (de baixo para cima, com x/y)"
+    if not camadas:
+        falta(nota, "o PSD abriu, mas nenhuma camada pôde ser separada (só a imagem inteira). Pode estar achatado, "
+                    "com camadas ocultas ou com objetos que o psd-tools não desenha")
     textos = [c["texto"] for c in camadas if c["texto"]]
     if textos:
         nota["texto"] = "\n".join(textos)
@@ -729,11 +736,17 @@ def main():
         antes = sum(n.get("entrada_bytes") or 0 for n in apagados if n["tipo"] != "compactado")
         depois = sum(n.get("saida_bytes") or 0 for n in apagados)
         print(f"originais apagados de entrada/: {len(apagados)} ({mb(antes)} → {mb(depois)} extraídos)")
+    editaveis = [n for n in prob if n["tipo"] in ("psd", "ai", "pdf", "svg", "eps", "office", "sem", "compactado")]
     print(f"\n{len(notas)} item(ns); {len(prob)} com problema.")
     print(f"inventário: {trabalho / 'inventario.md'}")
     print(f"folha:      {trabalho / 'inventario.jpg'}")
     for n in prob:
         print(f"  ! {n['nome']}: {n['problema']}")
+    if editaveis:
+        print(); print("ATENÇÃO: há arquivo editável que NÃO abriu direito. Não troque por PNG/JPG achatado por conta própria:")
+        print("avise a pessoa com o motivo acima e pergunte se ela manda de novo (PSD com 'Maximizar compatibilidade',")
+        print(".ai com 'Criar arquivo compatível com PDF', ou PDF/SVG exportado) ou se autoriza seguir com a imagem achatada.")
+        sys.exit(2)
 
 
 if __name__ == "__main__":

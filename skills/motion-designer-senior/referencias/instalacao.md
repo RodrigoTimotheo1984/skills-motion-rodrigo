@@ -32,7 +32,7 @@ Configure `bash codex/setup.sh` no script de instalação do ambiente (veja "Rod
 
 Confirme acesso a `fonts.googleapis.com` e `fonts.gstatic.com`. Faça uma requisição ao CSS da família em uso (por exemplo, `https://fonts.googleapis.com/css2?family=Barlow+Condensed`) e outra a um `.woff2` indicado nele. Rode `npm run exemplo` para conferir se a fonte carrega no navegador do Remotion. Se falhar, indique o domínio e o erro do render.
 
-O `render.mjs` usa `--gl=swangle` por padrão em Linux. Use `--previa --entregar` na prévia e `--nome NOME --entregar` no final.
+O `render.mjs` usa `--gl=swangle` por padrão em Linux. Use `--previa --entregar` na prévia e `--nome NOME --entregar` no final, e devolva o `_web.mp4` pela conversa (anexo ou Artifact), nunca por commit.
 
 ## 3. Placa de vídeo
 
