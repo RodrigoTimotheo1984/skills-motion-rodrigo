@@ -24,9 +24,9 @@ const planos = {
 for (const [nome, c] of Object.entries(planos)) {
   const saida = path.join(clips, `${nome}.mp4`);
   if (fs.existsSync(saida)) { console.log(`${nome}.mp4 já existe`); continue; }
-  const fonte = `gradients=s=1080x1920:r=30:d=16:n=4:c0=${c[0]}:c1=${c[1]}:c2=${c[2]}:c3=${c[3]}:speed=0.015`;
+  const fonte = `gradients=s=1080x1920:r=30:d=10:n=4:c0=${c[0]}:c1=${c[1]}:c2=${c[2]}:c3=${c[3]}:speed=0.015`;
   rodar(ffmpeg, ["-v", "error", "-y", "-f", "lavfi", "-i", fonte,
-    "-vf", "drawgrid=w=180:h=180:t=2:c=white@0.18,noise=alls=10:allf=t,format=yuv420p",
-    "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-movflags", "+faststart", saida]);
+    "-vf", "drawgrid=w=180:h=180:t=2:c=white@0.18,format=yuv420p",
+    "-c:v", "libx264", "-preset", "veryfast", "-crf", "24", "-movflags", "+faststart", saida]);
   console.log(`${nome}.mp4 -> ${saida}`);
 }
