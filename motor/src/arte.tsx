@@ -226,12 +226,13 @@ export const quebrar = (ps: Palavra[], maxW: number, maxH: number, maxEsc = 2.4,
 // escala: cresce de leve com glow, vindo do desfoque (oferta, impacto)
 // luz: acende de um clarão quente (assinatura; no máximo 1 ou 2 por vídeo)
 // escreve: cada linha se escreve da esquerda para a direita (fonte script/cursiva)
+const RITMO = 3; // quadros entre uma palavra e a próxima na entrada "palavra"
 export type Entrada = "sobe" | "palavra" | "linha" | "escala" | "luz" | "escreve";
 // tempo de leitura em quadros (0,4 s por palavra + 1 s), contado a partir do texto inteiro legível
 export const leitura = (palavras: number, fps = 30) => Math.round((0.4 * palavras + 1) * fps);
 // quantos quadros a entrada leva até a frase inteira estar legível
 export const duracaoEntrada = (entrada: Entrada, nPalavras: number, nLinhas: number) =>
-  entrada === "palavra" ? nPalavras * 4 + 14 : entrada === "linha" ? nLinhas * 9 + 16 : entrada === "escreve" ? nLinhas * 18 + 6 : nLinhas * 5 + 16;
+  entrada === "palavra" ? nPalavras * RITMO + 14 : entrada === "linha" ? nLinhas * 9 + 16 : entrada === "escreve" ? nLinhas * 18 + 6 : nLinhas * 5 + 16;
 
 const Aparece: React.FC<{ entrada: Entrada; t: number; w: number; h: number; children: React.ReactNode; style: React.CSSProperties }> = ({ entrada, t, w, h, children, style }) => {
   if (entrada === "escala") return <div style={{ ...style, opacity: Math.min(1, t * 1.8), transform: `scale(${1.18 - 0.18 * t})`, filter: `blur(${(1 - t) * 10}px)`, transformOrigin: "50% 60%" }}>{children}</div>;
@@ -254,14 +255,20 @@ export const FraseQuebrada: React.FC<{ f: number; de: number; palavras: Palavra[
     <div style={{ position: "absolute", left: x, top: centrar ? y + (maxH - altura) / 2 : y, width: maxW, opacity: 1 - fora, transform: `translateY(${-fora * 40}px)`, filter: fora ? `blur(${fora * 8}px)` : undefined }}>
       {q.linhas.map((linha, i) => {
         const w = linha.reduce((s, p) => s + p.largura * q.e, 0) + (linha.length - 1) * esp;
-        const atraso = entrada === "linha" ? i * 9 : entrada === "escreve" ? i * 18 : entrada === "palavra" ? n * 4 : i * 5;
+        const atraso = entrada === "linha" ? i * 9 : entrada === "escreve" ? i * 18 : entrada === "palavra" ? n * RITMO : i * 5;
         const durL = entrada === "escreve" ? 24 : 16;
         const tl = t01(f, de + atraso, durL, entrada === "escreve" ? suave : expo);
         let cx = (maxW - w) / 2;
+        // a barra acompanha o texto: nunca aparece placa vazia ou lasca antes da palavra (defeito da v9)
+        const n0 = n;
+        const revela = entrada === "palavra"
+          ? linha.reduce((acc, p, j) => acc + (p.largura * q.e + (j ? esp : 0)) * t01(f, de + (n0 + j) * RITMO, 10, suave), 0) / w
+          : t01(f, de + atraso, durL, expo);
+        const opBarra = Math.min(1, (entrada === "palavra" ? t01(f, de + n0 * RITMO, 14) : tl) * 3);
         const linhaEl = (
           <div key={i} style={{ position: "absolute", left: 0, top: i * passo, width: maxW, height: lh }}>
-            {barra ? <div style={{ position: "absolute", left: cx - lh * 0.25, top: lh * 0.12, width: w + lh * 0.5, height: lh * 0.82, background: barra,
-              transform: `scaleX(${t01(f, de + atraso - 4, entrada === "palavra" ? linha.length * 4 + 12 : 16, entrada === "palavra" ? suave : expo)})`, transformOrigin: "0 50%", boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }} /> : null}
+            {barra ? <div style={{ position: "absolute", left: cx - lh * 0.25, top: lh * 0.12, width: lh * 0.5 + w * Math.min(1, revela), height: lh * 0.82, background: barra,
+              opacity: opBarra, boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }} /> : null}
             {entrada === "escreve" ? (
               <div style={{ position: "absolute", left: cx, top: 0 }}>
                 <Escreve p={tl} w={w} h={lh}>
@@ -272,7 +279,7 @@ export const FraseQuebrada: React.FC<{ f: number; de: number; palavras: Palavra[
                 </Escreve>
               </div>
             ) : linha.map((p) => {
-              const t = entrada === "palavra" ? t01(f, de + n * 4, 14) : tl;
+              const t = entrada === "palavra" ? t01(f, de + n * RITMO, 14) : tl;
               n++;
               const el = <Aparece key={p.arquivo} entrada={entrada} t={t} w={p.largura * q.e} h={p.altura * q.e} style={{ position: "absolute", left: cx, top: 0, width: p.largura * q.e + 10 }}>
                 <ComGlow src={arte(p.arquivo)} w={p.largura * q.e} h={p.altura * q.e} forca={0.3} cor={glow} />
@@ -292,13 +299,13 @@ export const FraseQuebrada: React.FC<{ f: number; de: number; palavras: Palavra[
 // ---------- frase em partes ----------
 // Uma frase grande não precisa estar inteira na tela: ela entra em partes, uma depois da outra, no mesmo lugar.
 // `cortes` são os índices de palavra onde uma parte termina (ex.: [4] = palavras 0-3, depois o resto); corte onde a
-// frase respira. Cada parte fica o tempo de leitura dela (0,4 s por palavra + 1 s, depois de legível); a última fica até o fim.
+// frase respira (`linhas`: forçar o número de linhas de cada parte, ao julgar). Cada parte fica o tempo de leitura dela (0,4 s por palavra + 1 s, depois de legível); a última fica até o fim.
 export const temposDasPartes = (n: number, cortes: number[], entrada: Entrada = "sobe") => {
   const lim = [0, ...cortes, n];
   return lim.slice(0, -1).map((a, i) => duracaoEntrada(entrada, lim[i + 1] - a, 2) + leitura(lim[i + 1] - a));
 };
 export const FraseEmPartes: React.FC<{ f: number; de: number; palavras: Palavra[]; cortes: number[]; x: number; y: number; maxW: number; maxH: number;
-  maxEsc?: number; barra?: string | null; glow?: string; entrada?: Entrada; tempos?: number[] }> = ({ f, de, palavras, cortes, tempos, entrada = "sobe", ...resto }) => {
+  maxEsc?: number; barra?: string | null; glow?: string; entrada?: Entrada; tempos?: number[]; linhas?: (number | undefined)[] }> = ({ f, de, palavras, cortes, tempos, linhas, entrada = "sobe", ...resto }) => {
   const lim = [0, ...cortes, palavras.length];
   const dur = tempos ?? temposDasPartes(palavras.length, cortes, entrada);
   let ini = de;
@@ -308,7 +315,7 @@ export const FraseEmPartes: React.FC<{ f: number; de: number; palavras: Palavra[
         const comeca = ini, ultima = i === lim.length - 2;
         ini += dur[i];
         if (f < comeca - 1 || (!ultima && f >= ini)) return null;
-        return <FraseQuebrada key={i} f={f} de={comeca} palavras={palavras.slice(a, lim[i + 1])} entrada={entrada} ate={ultima ? undefined : ini} centrar {...resto} />;
+        return <FraseQuebrada key={i} f={f} de={comeca} palavras={palavras.slice(a, lim[i + 1])} entrada={entrada} ate={ultima ? undefined : ini} centrar linhas={linhas?.[i]} {...resto} />;
       })}
     </>
   );
