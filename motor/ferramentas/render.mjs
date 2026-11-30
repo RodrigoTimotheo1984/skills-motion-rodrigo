@@ -6,7 +6,7 @@
 // Na nuvem (Codex web): acrescente --entregar para copiar o vídeo e a folha para entregas/<vídeo>/ (vai para o git).
 //
 // Se a pasta do vídeo tiver Cenas.tsx (exportando "Video" e "total"), ele é usado no lugar da composição padrão.
-// Saída em <vídeo>/saida. A folha de conferência tem 16 quadros espalhados pelo vídeo.
+// Saída em <vídeo>/saida. A folha de conferência mostra pelo menos um quadro de cada cena.
 //
 // Placa de vídeo: o Chrome do Remotion desenha na GPU (--gl=angle) e o vídeo sai no codificador de hardware
 // (NVENC na NVIDIA, VideoToolbox no Mac) quando houver, em 8 Mbps (final) ou 4 Mbps (prévia). Sem placa compatível,
@@ -27,27 +27,42 @@ try { dados = JSON.parse(fs.readFileSync(json, "utf8")); } catch (e) { sair(`vid
 const midia = path.join(video, "midia");
 const erros = [];
 const avisos = [];
-const existe = (rel, onde) => { if (!fs.existsSync(path.join(midia, rel))) erros.push(`${onde}: arquivo não está em midia/: ${rel}`); };
-if (!Array.isArray(dados.cenas) || !dados.cenas.length) erros.push("cenas: lista vazia");
+const existe = (rel, onde) => {
+  if (typeof rel !== "string" || !rel || !fs.existsSync(path.join(midia, rel))) {
+    erros.push(`${onde}: arquivo não está em midia/: ${rel ?? "(não informado)"}`);
+  }
+};
+if (!Array.isArray(dados?.cenas) || !dados.cenas.length) sair("video.json com problemas: cenas precisa ser uma lista não vazia");
 let t = 0;
 const inicios = [];
-(dados.cenas ?? []).forEach((c, i) => {
+dados.cenas.forEach((c, i) => {
+  if (!c || typeof c.tipo !== "string") {
+    erros.push(`cena ${i + 1}: informe o tipo`);
+    return;
+  }
   const onde = `cena ${i + 1} (${c.tipo})`;
   inicios.push(t);
   if (!Number.isInteger(c.duracao) || c.duracao < 30) erros.push(`${onde}: duracao precisa ser inteiro de pelo menos 30 quadros`);
-  t += c.duracao || 0;
-  (c.midia ?? []).forEach((m) => existe(m.arquivo, onde));
+  else t += c.duracao;
+  if (c.midia != null && !Array.isArray(c.midia)) erros.push(`${onde}: midia precisa ser uma lista`);
+  else (c.midia ?? []).forEach((m) => existe(m?.arquivo, onde));
   if (c.tipo !== "fechamento" && !(c.midia ?? []).length) avisos.push(`${onde}: sem imagem; vai usar fundo da marca`);
   if (c.tipo === "servico" && (c.locais ?? []).length > 3) avisos.push(`${onde}: mais de 3 locais pode sair da área segura`);
   if (c.tipo === "info" && (c.itens ?? []).length > 3) avisos.push(`${onde}: mais de 3 itens pode sair da área segura`);
 });
 if (dados.cenas?.at(-1)?.tipo !== "fechamento") avisos.push("a última cena não é o fechamento com a assinatura");
-if (dados.vo?.trechos?.length) {
+const trechos = dados.vo?.trechos;
+if (trechos != null && !Array.isArray(trechos)) {
+  erros.push("narração: trechos precisa ser uma lista");
+} else if (trechos?.length) {
   existe(dados.vo.arquivo, "narração");
   let fimAnterior = -1;
-  dados.vo.trechos.forEach((x, i) => {
-    if (x.ate <= x.de) erros.push(`narração, trecho ${i + 1}: 'ate' precisa ser maior que 'de'`);
-    if (x.em <= fimAnterior) erros.push(`narração, trecho ${i + 1}: entra antes de o anterior terminar`);
+  trechos.forEach((x, i) => {
+    if (!x || ![x.de, x.ate, x.em].every((q) => Number.isInteger(q) && q >= 0) || x.ate <= x.de) {
+      erros.push(`narração, trecho ${i + 1}: use quadros inteiros não negativos e 'ate' maior que 'de'`);
+      return;
+    }
+    if (x.em < fimAnterior) erros.push(`narração, trecho ${i + 1}: entra antes de o anterior terminar`);
     fimAnterior = x.em + (x.ate - x.de);
   });
   if (fimAnterior > t) erros.push(`narração termina no quadro ${fimAnterior}, depois do fim do vídeo (${t})`);
@@ -111,10 +126,16 @@ if (a.previa) {
 }
 if (!fs.existsSync(final)) sair("Vídeo não gerado.");
 
-const passo = Math.max(1, Math.floor(t / 16));
+const quadros = dados.cenas.flatMap(({ duracao }, i) => {
+  const quantidade = Math.max(1, Math.round(duracao / t * 16));
+  return Array.from({ length: quantidade }, (_, j) => inicios[i] + Math.floor((j + 0.5) * duracao / quantidade));
+});
+const selecao = quadros.map((q) => `eq(n,${q})`).join("+");
+const colunas = Math.min(8, quadros.length);
+const linhas = Math.ceil(quadros.length / colunas);
 rodar(ffmpeg, ["-v", "error", "-y", "-i", final, "-vf",
-  `select='not(mod(n-${Math.floor(passo / 2)},${passo}))',scale=240:-2,tile=8x2`,
-  "-frames:v", "1", "-fps_mode", "passthrough", "-pix_fmt", "yuvj420p", "-q:v", "3", folha]);
+  `select='${selecao}',setpts=N/FRAME_RATE/TB,scale=240:-2,tile=${colunas}x${linhas}:nb_frames=${quadros.length}`,
+  "-frames:v", "1", "-pix_fmt", "yuvj420p", "-q:v", "3", folha]);
 console.log(`${final}  ${duracao(ffprobe, final).toFixed(1)} s  ${(fs.statSync(final).size / 1048576).toFixed(1)} MB`);
 console.log(`folha de conferência: ${folha}`);
 

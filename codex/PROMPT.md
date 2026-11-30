@@ -1,0 +1,36 @@
+# Prompt para produzir um vídeo
+
+Copie o bloco, preencha o que souber e cole na tarefa do Codex ou do Claude Code com este repositório aberto.
+
+```text
+Faça o vídeo abaixo como motion designer sênior. Cuide do roteiro, da direção de arte, da animação, da edição, do som e do MP4 final. Rode os comandos na raiz do repositório.
+
+Assunto e objetivo:
+Textos obrigatórios:
+Duração:
+Formato e onde vai passar:
+Marca (nome, logo, cores, fonte):
+Material (anexos ou links):
+Referências (1 a 3, o que aproveitar e o que evitar):
+Áudio (locução e trilha, só trilha ou sem áudio):
+
+1. Antes de começar, leia AGENTS.md, skills/motion-designer-senior/SKILL.md e as quatro referências da skill. Confira Node.js 20+, ffmpeg e ffprobe. Se faltar node_modules, rode npm install. Confira ou baixe o navegador com npx remotion browser ensure. Em Linux, use bash codex/setup.sh se faltarem ffmpeg ou bibliotecas do Chrome. No Windows ou Mac, siga instalacao.md. Confira o acesso a fonts.googleapis.com e fonts.gstatic.com com uma requisição ao CSS e outra a um arquivo de fonte indicado nele. Na primeira execução, rode npm run exemplo e abra a folha gerada para confirmar o render com a fonte. Se a rede, a instalação ou o render falhar, corrija o que puder e diga o erro exato e o que falta liberar no ambiente.
+
+2. Use o que já estiver no pedido e no material. Se o assunto ou algum fato essencial estiver faltando, pergunte. Sem texto pronto, proponha a redação com os fatos fornecidos. Sem duração ou formato definidos, proponha 15 s e Reels 9:16 como ponto de partida. Para outro formato, confira a compatibilidade em tipos-e-formato.md. Sem identidade visual, peça os arquivos ou proponha uma direção provisória com o nome da marca. Sem mídia, proponha tipografia e formas ou peça o plano indispensável. Use os clipes sintéticos como marcadores em testes. Sem referência, peça 1 a 3 exemplos. Se a pessoa não tiver, proponha 2 ou 3 direções com exemplos concretos. Sem decisão de áudio, apresente as três opções do briefing. Faça só as perguntas que mudam a produção. Peça autorização para gastar créditos ou buscar imagens de banco.
+
+3. Primeira parada. Mostre o roteiro com o texto exato, o conceito em uma frase, o detalhe do material ou da referência que deu origem à ideia e uma tabela com cenas, duração, imagem e movimento. Se precisar escolher trilha, apresente candidatas com prévias acessíveis, conforme a skill. Aguarde o OK antes de produzir. Use oficio.md para definir tipografia, ritmo e uma assinatura visual que faça sentido para este assunto e esta marca.
+
+4. Monte em videos/AAAA-MM-DD_assunto/ e rode node motor/ferramentas/render.mjs --video PASTA --conferir. Gere a prévia com node motor/ferramentas/render.mjs --video PASTA --previa. Na nuvem, acrescente --entregar. Abra a folha, confira quadros nas entradas, nos cortes e no fecho, e aplique avaliar-qualidade.md. Dê nota a cada critério. Corrija e renderize de novo se algum ficar abaixo de 8. Registre o que não conseguiu verificar e o motivo.
+
+5. Segunda parada. Mostre a prévia e a folha e aguarde o OK. Na nuvem, indique os arquivos em entregas/PASTA/ e descreva em texto o que a folha mostra, com tempos aproximados e o que precisa de aprovação. Se a interface não abrir a prévia, diga como obter os arquivos pelo pull request em um repositório apropriado para o material.
+
+6. Com a prévia aprovada, rode node motor/ferramentas/render.mjs --video PASTA --nome AAAA-MM-DD_assunto_v1 --entregar. Confira o MP4 final e a folha. Informe caminhos, duração, cenas, fontes do material, textos para revisão e limites da conferência. Na nuvem, deixe o MP4 final e a folha em entregas/PASTA/ para o pull request e remova dessa pasta as cópias da prévia criadas durante a tarefa. Use a opção de criar pull request do Codex. Em repositório público, só inclua uma entrega de cliente com autorização para expor o conteúdo. O material bruto e os temporários ficam em videos/.
+```
+
+## Modo direto
+
+Acrescente ao prompt quando quiser receber o vídeo sem as duas paradas.
+
+```text
+Modo direto. Escolha uma direção com o briefing disponível, registre as suposições e produza até o MP4 final. Siga os mesmos passos de instalação, roteiro, prévia e conferência, com nota mínima 8 por critério. Só interrompa se faltar um dado indispensável ou uma autorização para gasto ou publicação.
+```

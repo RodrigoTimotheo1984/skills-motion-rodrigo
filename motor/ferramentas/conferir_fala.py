@@ -6,9 +6,10 @@ Ninguém aqui ouve áudio (nem o Claude nem o Codex). Esta conferência pega o q
   3. fala por cima de fala: o final tem bem mais palavras que os clipes no mesmo trecho (dois áudios sobrepostos).
 Música alta por baixo também derruba o reconhecimento: se a cobertura cair num trecho com trilha subindo, confira lá.
 
-Ideia adaptada do editor-video-ia (externos/editor-video-ia/motor/qa.py). Whisper "medium" na RTX (float16);
-se a placa falhar, processador (int8). O modelo vem do cache do Hugging Face (variável HF_HOME); na primeira vez
-ele baixa ~1,5 GB. Para usar placa NVIDIA no Windows, aponte MOTION_CUDA_DLLS para as pastas bin do cuBLAS e do
+Ideia adaptada do editor-video-ia (veja externos/LEIA-ME.md). Whisper "medium" na RTX (float16);
+se a placa não inicializar, usa processador (int8). O modelo vem do cache do Hugging Face (variável HF_HOME).
+Use --baixar-modelo só se o download (~1,5 GB) estiver autorizado. Para usar placa NVIDIA no Windows,
+aponte MOTION_CUDA_DLLS para as pastas bin do cuBLAS e do
 cuDNN 9, separadas por ";" (por exemplo as dos pacotes pip nvidia-cublas-cu12 e nvidia-cudnn-cu12).
 
 Uso: python motor/ferramentas/conferir_fala.py --video <pasta> [--final saida/arquivo.mp4]
@@ -16,9 +17,10 @@ Uso: python motor/ferramentas/conferir_fala.py --video <pasta> [--final saida/ar
 """
 import argparse, difflib, glob, json, os, re, subprocess, sys, unicodedata
 
+dlls = []
 for d in filter(None, os.environ.get("MOTION_CUDA_DLLS", "").split(";")):
     if os.path.isdir(d) and hasattr(os, "add_dll_directory"):
-        os.add_dll_directory(d)
+        dlls.append(os.add_dll_directory(d))
         os.environ["PATH"] = d + os.pathsep + os.environ["PATH"]
 import numpy as np
 from faster_whisper import WhisperModel
@@ -34,9 +36,11 @@ FP = _achar("ffprobe")
 FPS = 30
 
 
-def audio(arquivo, dur=None):
-    cmd = [FF, "-v", "error", "-i", arquivo] + (["-t", str(dur)] if dur else []) + ["-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]
+def audio(arquivo, dur=None, inicio=0):
+    cmd = [FF, "-v", "error", "-ss", str(inicio), "-i", arquivo] + (["-t", str(dur)] if dur else []) + ["-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"]
     r = subprocess.run(cmd, capture_output=True)
+    if r.returncode:
+        sys.exit(f"ffmpeg não conseguiu ler o áudio de {arquivo}: {r.stderr.decode(errors='replace').strip()}")
     return np.frombuffer(r.stdout, np.float32)
 
 
@@ -46,13 +50,13 @@ def norm(p):
     return re.sub(r"[^a-z0-9%]", "", p)
 
 
-def modelo():
+def modelo(baixar=False):
     try:
-        m = WhisperModel("medium", device="cuda", compute_type="float16")
+        m = WhisperModel("medium", device="cuda", compute_type="float16", local_files_only=not baixar)
         return m, "placa (cuda)"
     except Exception as e:  # noqa: BLE001
         print("placa indisponível para o Whisper, usando o processador:", str(e)[:200])
-        return WhisperModel("medium", device="cpu", compute_type="int8"), "processador"
+        return WhisperModel("medium", device="cpu", compute_type="int8", local_files_only=not baixar), "processador"
 
 
 def palavras(m, som, desloc=0.0):
@@ -72,8 +76,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True)
     ap.add_argument("--final")
+    ap.add_argument("--baixar-modelo", action="store_true")
     a = ap.parse_args()
-    pasta = a.video if os.path.isabs(a.video) else os.path.join(RAIZ, "videos", a.video)
+    pasta = os.path.abspath(a.video) if os.path.isdir(a.video) else os.path.join(RAIZ, "videos", a.video)
     dados = json.load(open(os.path.join(pasta, "video.json"), encoding="utf-8"))
     final = a.final and (a.final if os.path.isabs(a.final) else os.path.join(pasta, a.final))
     if not final:
@@ -81,22 +86,29 @@ def main():
         if not mp4:
             sys.exit("nenhum .mp4 em saida/")
         final = max(mp4, key=os.path.getmtime)
-    m, onde = modelo()
+    m, onde = modelo(a.baixar_modelo)
     print(f"Whisper medium no {onde}; final: {os.path.basename(final)}", flush=True)
 
-    # fala esperada: o som de cada cena (clipe principal com volume > 0), no tempo do vídeo final
+    # Fala esperada: trechos de vo ou clipes audíveis indicados no JSON de cenas próprias.
     esperado, legendas, cortes = [], [], []
+    vo = dados.get("vo") or {}
+    trechos = vo.get("trechos", [])
+    midia = os.path.join(pasta, "midia")
     t = 0.0
     for i, c in enumerate(dados["cenas"]):
         dur = c["duracao"] / FPS
         cortes.append(t)
-        arq = c["midia"][0]["arquivo"]
-        if c.get("volume", 1) > 0 and c.get("tipo") != "fecho":
-            ws = palavras(m, audio(os.path.join(pasta, "midia", arq), dur), t)
+        if not trechos and c.get("volume", 0) > 0 and c.get("midia"):
+            clipe = c["midia"][0]
+            ws = palavras(m, audio(os.path.join(midia, clipe["arquivo"]), dur, clipe.get("inicio", 0)), t)
             esperado += [(n, w, s, i + 1) for n, w, s in ws]
         for l in c.get("legendas", []):
             legendas.append((i + 1, l["t"].replace("*", ""), t + l["de"], t + l["ate"]))
         t += dur
+    for trecho in trechos:
+        em = trecho["em"] / FPS
+        som = audio(os.path.join(midia, vo["arquivo"]), (trecho["ate"] - trecho["de"]) / FPS, trecho["de"] / FPS)
+        esperado += [(n, w, s, sum(c <= s for c in cortes)) for n, w, s in palavras(m, som, em)]
     ouvido = palavras(m, audio(final))
 
     # 1. cobertura da fala
@@ -120,7 +132,7 @@ def main():
                 faltam.append((s, w, cena, perto))
         if op in ("insert", "replace") and (j2 - j1) - (i2 - i1) >= 4:
             sobram.append((ouvido[j1][2], " ".join(o[1] for o in ouvido[j1:j2])))
-    pct = 100 * casou / max(1, len(A))
+    cobertura = f"{100 * casou / len(A):.1f}%" if A else "sem fala esperada para comparar"
 
     # 2. legendas contra o que foi dito na janela da legenda (com folga de 0,6 s)
     erradas = []
@@ -131,9 +143,9 @@ def main():
             erradas.append((de, cena, texto, fora))
 
     linhas = [f"# Conferência da fala — {os.path.basename(final)}", "",
-              f"Whisper medium no {onde}. Fala dos clipes: {len(A)} palavras; no final: {len(B)}.", "",
-              f"**Cobertura da fala: {pct:.1f}%** (o vídeo aprovado da praça deu 95,8%; abaixo de ~94% ou palavra perto de corte, alguém precisa ouvir o trecho)", ""]
-    linhas.append("## Palavras dos clipes que não aparecem no final")
+              f"Whisper medium no {onde}. Fala esperada: {len(A)} palavras; no vídeo: {len(B)}.", "",
+              f"**Cobertura da fala: {cobertura}**. Abaixo de ~94% ou com palavra perto de corte, confira o trecho.", ""]
+    linhas.append("## Palavras esperadas que não aparecem no vídeo")
     linhas += [f"- {s:6.2f} s, cena {c}: \"{w}\"" + ("  **(perto de um corte: confira)**" if p else "") for s, w, c, p in faltam] or ["- nenhuma"]
     linhas += ["", "## Trechos do final com fala a mais (possível áudio sobreposto)"]
     linhas += [f"- {s:6.2f} s: \"{txt}\"" for s, txt in sobram] or ["- nenhum"]

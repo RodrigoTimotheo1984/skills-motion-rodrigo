@@ -1,4 +1,4 @@
-// MOSTRUÁRIO da biblioteca de efeitos (motor/src/efeitos.tsx): cada cena mostra um efeito com filmagem real.
+// MOSTRUÁRIO da biblioteca de efeitos (motor/src/efeitos.tsx): cada cena mostra um efeito.
 // Serve de exemplo de uso. Os planos são sintéticos (clipes_de_teste.mjs); troque por filmagem real para julgar o efeito.
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, Series, staticFile } from "remotion";
@@ -25,7 +25,7 @@ const Rotulo: React.FC<{ nome: string; uso: string }> = ({ nome, uso }) => {
   const f = useCurrentFrame();
   const e = prog(f, 0, 10);
   return (
-    <div style={{ position: "absolute", left: MARGEM, right: MARGEM, top: 120, opacity: e, textShadow: "0 0 3px rgba(0,0,0,0.8), 0 3px 14px rgba(0,0,0,0.7)" }}>
+    <div style={{ position: "absolute", left: MARGEM, right: MARGEM, top: 280, opacity: e, textShadow: "0 0 3px rgba(0,0,0,0.8), 0 3px 14px rgba(0,0,0,0.7)" }}>
       <div style={{ ...titulo(64), color: t.destaque }}>{nome}</div>
       <div style={{ fontFamily: "sans-serif", fontSize: 34, color: "#fff", marginTop: 8 }}>{uso}</div>
     </div>

@@ -1,13 +1,13 @@
 # Instalação (o agente faz sozinho)
 
-Rode cada passo, confira o resultado e só siga se deu certo. Se algo falhar, leia o erro, pesquise e tente outro caminho antes de pedir ajuda. Funciona em Windows e Mac.
+Rode os comandos na raiz do repositório. Se algo falhar, leia o erro, pesquise e tente outro caminho antes de pedir ajuda. Para Linux no Codex na web, veja a seção 2b.
 
 ## 1. Programas
 
 | Programa | Para quê | Como instalar | Conferir |
 |---|---|---|---|
 | Node.js 20 ou mais novo | Remotion e as ferramentas `.mjs` | Windows: `winget install OpenJS.NodeJS.LTS` · Mac: `brew install node` · ou https://nodejs.org | `node -v` |
-| ffmpeg e ffprobe | Converter planos, medir pausas, nivelar áudio, folhas de quadros | Windows: `winget install Gyan.FFmpeg` · Mac: `brew install ffmpeg` · ou https://ffmpeg.org/download.html | `ffmpeg -version` |
+| ffmpeg e ffprobe | Converter planos, medir pausas, nivelar áudio, folhas de quadros | Windows: `winget install Gyan.FFmpeg` · Mac: `brew install ffmpeg` · ou https://ffmpeg.org/download.html | `ffmpeg -version` e `ffprobe -version` |
 | Git | Clonar o repositório | Windows: `winget install Git.Git` · Mac: já vem (ou `brew install git`) | `git --version` |
 | Python 3.10+ (opcional) | `garimpo.py`, `conferir_fala.py`, `recortar_pessoa.py` | https://www.python.org/downloads/ ou `winget install Python.Python.3.12` | `python --version` |
 | yt-dlp (opcional) | Baixar música ou referência por link | `pip install yt-dlp` ou `winget install yt-dlp` | `yt-dlp --version` |
@@ -17,9 +17,8 @@ Depois de instalar pelo winget, abra um terminal novo (o PATH só atualiza assim
 ## 2. O motor
 
 ```bash
-git clone https://github.com/RodrigoTimotheo1984/skills-motion-rodrigo.git
-cd skills-motion-rodrigo
 npm install
+npx remotion browser ensure
 npm run exemplo
 ```
 
@@ -29,25 +28,29 @@ Se já existir outro projeto Remotion na mesma versão no computador, não preci
 
 ## 2b. Na nuvem (Codex na web)
 
-O ambiente se prepara com `bash codex/setup.sh` (passo a passo no README, seção "Rodar no Codex na web"). Lá não há placa: o `render.mjs` usa `--gl=swangle` sozinho em Linux. Entregue com `--entregar`.
+Configure `bash codex/setup.sh` no script de instalação do ambiente (veja "Rodar no Codex na web" no README). Se faltar só o navegador, `npx remotion browser ensure` basta. Se a rede da tarefa bloquear instalações, corrija a configuração do ambiente e reabra a tarefa.
+
+Confirme acesso a `fonts.googleapis.com` e `fonts.gstatic.com`. Faça uma requisição ao CSS da família em uso (por exemplo, `https://fonts.googleapis.com/css2?family=Barlow+Condensed`) e outra a um `.woff2` indicado nele. Rode `npm run exemplo` para conferir se a fonte carrega no navegador do Remotion. Se falhar, indique o domínio e o erro do render.
+
+O `render.mjs` usa `--gl=swangle` por padrão em Linux. Use `--previa --entregar` na prévia e `--nome NOME --entregar` no final.
 
 ## 3. Placa de vídeo
 
-O `render.mjs` já pede ao Remotion o desenho na GPU (`--gl=angle`) e o codificador de hardware (`--hardware-acceleration=if-possible` com `--video-bitrate`). O `converter.mjs` usa NVENC quando há placa NVIDIA e volta para x264 quando não há. Não troque `--video-bitrate` por `--crf`: o crf desliga o codificador de hardware.
+O `render.mjs` usa `--gl=angle` em Windows e Mac e pede o codificador de hardware quando disponível (`--hardware-acceleration=if-possible` com `--video-bitrate`). O `converter.mjs` testa o NVENC e usa x264 quando ele está indisponível. Para forçar desenho por software, defina `MOTION_GL=swangle`. Mantenha `--video-bitrate` para permitir codificação de hardware.
 
 No Windows com duas placas (integrada e NVIDIA), mande o Windows abrir o `chrome-headless-shell` do Remotion na placa dedicada (Configurações > Sistema > Tela > Gráficos).
 
 ## 4. Python (opcional)
 
 ```bash
-pip install pillow faster-whisper onnxruntime numpy
+python -m pip install pillow  # folhas de quadros do bruto
 ```
 
 - `garimpo.py` só precisa de Pillow.
-- `conferir_fala.py` usa faster-whisper com o modelo `medium` (~1,5 GB na primeira vez, no cache do Hugging Face; defina `HF_HOME` para escolher a pasta). Com placa NVIDIA no Windows: `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12` e aponte `MOTION_CUDA_DLLS` para as duas pastas `bin` desses pacotes, separadas por `;`. Sem isso ele roda no processador.
-- `recortar_pessoa.py` usa o MODNet em ONNX: baixe `onnx/model.onnx` de https://huggingface.co/Xenova/modnet e aponte `MOTION_MODNET` para o arquivo.
+- `conferir_fala.py` precisa de `faster-whisper` e `numpy`. Por padrão usa o modelo `medium` do cache do Hugging Face (`HF_HOME`). Use `--baixar-modelo` só com autorização para baixar ~1,5 GB. Para CUDA no Windows, aponte `MOTION_CUDA_DLLS` para as pastas `bin` do cuBLAS e do cuDNN 9 já instalados, separadas por `;`. Se o modelo não inicializar na GPU, o script tenta o processador.
+- `recortar_pessoa.py` precisa de `onnxruntime`, `numpy` e MODNet em ONNX. Aponte `MOTION_MODNET` para o modelo existente. Se precisar baixar, a origem é `onnx/model.onnx` em https://huggingface.co/Xenova/modnet.
 
-Avise antes de baixar modelo grande, e baixe uma vez só.
+Instale só as bibliotecas do passo que for usar. Em Linux, o comando pode ser `python3`. Avise antes de baixar modelo grande e reaproveite o cache.
 
 ## 5. Skills
 
@@ -57,7 +60,7 @@ Este repositório já traz a skill `skills/motion-designer-senior`. Para o agent
 - **Codex:** em `~/.codex/skills/motion-designer-senior` (ou `.agents/skills/` do projeto).
 - Os arquivos `AGENTS.md` e `CLAUDE.md` na raiz já mandam o agente ler a skill quando ele é aberto nesta pasta.
 
-Instale também a skill oficial do Remotion, que ensina a API (legendas, áudio, transições, 3D, recorte de pessoa, etc.):
+Para consultar a API do Remotion, use a documentação oficial ou instale a skill do Remotion quando precisar dela:
 
 ```bash
 npx skills add remotion-dev/skills

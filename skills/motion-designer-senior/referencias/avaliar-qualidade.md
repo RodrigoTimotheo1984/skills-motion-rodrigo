@@ -4,7 +4,7 @@ Use esta lista em três momentos: para estudar as referências (raio-x), para ju
 
 ## Raio-x de uma referência
 
-Assista (ou extraia quadros a cada 0,5 s com `ffmpeg -i ref.mp4 -vf fps=2,scale=240:-2,tile=10x6 folha.jpg`) e anote:
+Assista ou extraia quadros a cada 0,5 s com `ffmpeg -i ref.mp4 -vf fps=2,scale=240:-2,tile=10x6 folha_%02d.jpg`. Com um print, faça só as observações visuais que ele permite. Anote:
 
 | Medida | Como medir | O que revela |
 |---|---|---|
@@ -32,7 +32,7 @@ Resuma em 4–6 linhas: "cortes a cada ~1,2 s na batida, condensada branca em ca
 - Até o segundo 3, quem assiste sabe do que é o vídeo?
 
 ### 3. Leitura
-- Cada texto lê em menos de 2 s? Regra prática: o texto fica na tela pelo menos 0,4 s por palavra, mais 1 s.
+- Cada texto fica legível tempo suficiente? Reserve pelo menos 0,4 s por palavra, mais 1 s. Encurte o texto se o corte precisar chegar antes.
 - Uma coisa principal por cena. Se dois elementos disputam atenção, um sai ou diminui.
 - Contraste: texto branco sobre imagem tem véu, sombra ou caixa embaixo. Teste em quadros claros.
 - Nenhum texto fora da área segura (vertical: acima de 270 px ou abaixo de 1500 px em 1080x1920; 68 px nas laterais) nem cortado.
@@ -55,8 +55,8 @@ Resuma em 4–6 linhas: "cortes a cada ~1,2 s na batida, condensada branca em ca
 
 ### 7. Som
 - Trilha baixa sob a locução (~-20 dB abaixo da voz) e sobe no fecho.
-- Áudio final nivelado em -14 LUFS (o `render.mjs` faz) e sem corte seco no fim (fade).
-- Se houver fala: `conferir_fala.py` sem palavra comida.
+- Quando houver áudio, confirme o alvo de -14 LUFS no final e o fade no fim. Num vídeo em silêncio, confira a ausência de som.
+- Se houver fala, confira o relatório de `conferir_fala.py` quando o Whisper estiver disponível.
 
 ### 8. Marca e acabamento
 - Logo legível, inteiro, nas cores certas. Assinatura final completa.

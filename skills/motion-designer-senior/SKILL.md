@@ -11,7 +11,7 @@ O padrão é este: o vídeo precisa parecer feito por uma pessoa com gosto, para
 
 ## Antes de tudo: o ambiente
 
-Se for a primeira vez neste computador, siga [`referencias/instalacao.md`](referencias/instalacao.md): Node, ffmpeg, as dependências do motor e (opcional) Python com faster-whisper. Instale você mesmo o que faltar. Teste com `npm run exemplo`: tem de sair `videos/_exemplo-padrao/saida/_previa.mp4`.
+Siga [`referencias/instalacao.md`](referencias/instalacao.md). Confira Node, ffmpeg, ffprobe, as dependências do motor, o Chrome do Remotion e o acesso às fontes. Instale o que faltar. Na primeira execução, teste com `npm run exemplo` e abra `videos/_exemplo-padrao/saida/_previa_folha.jpg`. Python e modelos são opcionais e só entram quando o trabalho precisar deles.
 
 O que tem no repositório:
 
@@ -21,7 +21,7 @@ O que tem no repositório:
 | `motor/src/pecas.tsx` | Peças: planos com movimento, tipografia, cenas prontas, transições |
 | `motor/src/efeitos.tsx` | Efeitos opcionais (trocas de cena, destaque de detalhe, título, número). Catálogo em `efeitos/LEIA-ME.md` |
 | `motor/src/Padrao.tsx` | Monta o vídeo a partir do `video.json`. `Trilho` cuida de áudio, marca e transições |
-| `motor/ferramentas/` | `converter.mjs` (padroniza planos), `pausas.mjs` (mede pausas da locução), `render.mjs` (confere, renderiza, gera a folha), `garimpo.py` (folhas de quadros de uma pasta de brutos), `conferir_fala.py` (reouve o vídeo), `recortar_pessoa.py` (texto atrás de quem fala) |
+| `motor/ferramentas/` | `converter.mjs` (padroniza planos), `pausas.mjs` (mede pausas da locução), `importar.py` (baixa link do Drive e abre qualquer arquivo: psd, ai, pdf, svg, heic, docx, pptx, zip, vídeo, áudio, fonte), `render.mjs` (confere, renderiza, gera a folha), `garimpo.py` (folhas de quadros de uma pasta de brutos), `conferir_fala.py` (reouve o vídeo), `recortar_pessoa.py` (texto atrás de quem fala) |
 | `videos/<AAAA-MM-DD_assunto>/` | Um vídeo: `entrada/`, `video.json`, `midia/`, `trabalho/`, `saida/` |
 | `videos/_exemplo-*`, `_mostruario-efeitos` | Exemplos que renderizam com planos sintéticos |
 | `externos/LEIA-ME.md` | Outros projetos abertos que valem estudo, com créditos |
@@ -37,7 +37,9 @@ Leia o cabeçalho de cada ferramenta antes de usar. Rode os comandos a partir da
 5. **Se vire antes de perguntar.** Faltou programa, instale. Não sabe fazer, pesquise e tente. Só peça ajuda depois de tentar de verdade, e diga o que tentou e o erro exato.
 6. **Não invente fato.** Nome, número, preço, data, cargo e slogan vêm do material. O que não der para confirmar, pergunte.
 7. **Avise antes de gastar.** Geração de voz, música ou imagem por IA gasta créditos: peça o OK antes.
-8. **Olhe antes de mostrar.** Você não ouve e mal vê o vídeo rodando: confira sempre a folha de quadros e os quadros extraídos (etapa 7) antes de entregar qualquer coisa.
+8. **Olhe antes de mostrar.** Confira a folha e os quadros extraídos (etapa 7). Se o ambiente impedir a inspeção visual ou sonora, diga o que ficou pendente.
+
+Quando a pessoa pedir **modo direto**, escolha a direção, registre as suposições e avance pelas duas paradas sem aguardar OK. Mantenha a conferência da prévia e do final. Ainda peça dados indispensáveis e autorização para gastos ou publicação, se faltarem.
 
 ## Pedir referências
 
@@ -56,6 +58,10 @@ Com as referências, faça um **raio-x** antes de propor (detalhe em [`referenci
 
 Crie `videos/AAAA-MM-DD_assunto/` e guarde em `entrada/` tudo o que veio. Leia tudo: texto, card ou arte (olhe a imagem e extraia cada nome, número e data), fotos, filmagem, referências.
 
+**Material em qualquer formato ou num link:** rode primeiro
+`python motor/ferramentas/importar.py --video <pasta> "<link do Drive, pasta, ZIP ou arquivos>"`.
+Ele baixa, descompacta e converte tudo (PSD vira PNG inteiro **e uma PNG por camada com posição em `camadas.json`**, ótimo para animar a arte peça por peça; AI e PDF viram PNG por prancheta/página com o texto extraído; vídeo ganha tira de quadros; áudio vira WAV; fontes ficam prontas para `@remotion/fonts`). Depois **abra `trabalho/inventario.jpg` e leia `trabalho/inventario.md`** antes de propor qualquer coisa: os textos de lá são a fonte dos nomes, preços e datas. O que vier marcado como problema (AI salvo sem PDF, InDesign, Corel) vira pergunta: peça o arquivo exportado em PDF ou PNG.
+
 Diga em poucas linhas:
 - **Tipo de vídeo** (veja [`referencias/tipos-e-formato.md`](referencias/tipos-e-formato.md)): lista de serviços, aviso com data, produto ou entrega com número, cobertura de evento, pessoa falando para a câmera, explicativo. Se não couber, proponha a estrutura.
 - **Nível de tema:** padrão da marca (veio só texto), inspirado na arte (veio card ou layout: tire dela as cores e a hierarquia) ou arte em cena (a arte é a peça principal e entra no vídeo com movimento).
@@ -63,19 +69,19 @@ Diga em poucas linhas:
 
 ### 2. Perguntar só o que falta
 
-Sempre pergunte o áudio: locução e trilha, só trilha ou só texto na tela. Peça as referências se não vieram. Fora isso, só o dado essencial que o material não traz. Não pergunte o que este guia já responde.
+Se o áudio estiver indefinido, pergunte: locução e trilha, só trilha ou sem áudio. Peça referências se não vieram. Fora isso, só o dado essencial que o material não traz.
 
 ### 3. Roteiro e conceito: primeira parada
 
 Entregue numa mensagem só e espere o OK:
 
-1. **Texto** da locução ou dos textos de tela. Curto: cerca de 45 palavras para 25 segundos. Condição que muda o sentido (prazo, preço "à vista", quem tem direito) entra na fala, não só na tela.
+1. **Texto** da locução ou dos textos de tela. Para locução, cerca de 45 palavras em 25 segundos. Uma condição que muda o sentido (prazo, preço "à vista", quem tem direito) entra também na fala, quando houver locução.
 2. **Conceito** numa frase e **de onde ele veio** (qual referência, qual detalhe do material).
-3. **Trilha:** duas ou três candidatas de clima diferente, **cada uma com uma prévia de 20 s para ouvir**, e a pergunta "Tem alguma música que prefira?". Nome de faixa sem prévia não conta.
+3. **Trilha:** se ainda precisar escolher, mostre duas ou três candidatas de clima diferente, cada uma com um trecho de até 20 s para ouvir ou um link que abra a prévia. Se o briefing já definiu a faixa, um som de teste ou silêncio, siga essa escolha.
 4. **Tabela de cenas:** o que aparece, o texto na tela, a imagem pretendida, o efeito (se houver).
 5. **Imagens:** de onde vão sair. Se faltar imagem para alguma cena, diga aqui.
 
-Não gere áudio nem garimpe pesado antes do OK: texto errado custa créditos e retrabalho.
+Antes do OK, use trechos de trilhas existentes para a escolha. Deixe a geração de áudio e o garimpo pesado para depois.
 
 ### 4. Imagens
 
@@ -102,17 +108,17 @@ Para animar, siga [`referencias/oficio.md`](referencias/oficio.md): curvas, temp
 
 Duração pedida é teto: "30 segundos" é no máximo 0:30. Para caber, tire uma cena inteira; nunca corte fala no meio.
 
-Confira com `node motor/ferramentas/render.mjs --video <pasta> --conferir` e renderize a prévia com `--previa`.
+Confira com `node motor/ferramentas/render.mjs --video <pasta> --conferir` e renderize a prévia com `--previa`. Na nuvem, use `--previa --entregar`.
 
 ### 7. Prévia: segunda parada
 
-Antes de mostrar, abra `saida/_previa_folha.jpg` e extraia quadros dos momentos críticos (`ffmpeg -ss <s> -i _previa.mp4 -frames:v 1 q.jpg`). Passe a lista de [`referencias/avaliar-qualidade.md`](referencias/avaliar-qualidade.md) inteira. Dê nota de 0 a 10 em cada critério; abaixo de 8 em qualquer um, corrija e renderize de novo. Só então mande a prévia, a folha e duas linhas sobre o que você conferiu, e espere o OK.
+Antes de mostrar, abra `videos/<pasta>/saida/_previa_folha.jpg` e extraia quadros dos momentos críticos (`ffmpeg -ss <s> -i videos/<pasta>/saida/_previa.mp4 -frames:v 1 videos/<pasta>/saida/quadro.jpg`). Passe a lista de [`referencias/avaliar-qualidade.md`](referencias/avaliar-qualidade.md) inteira. Dê nota de 0 a 10 em cada critério. Abaixo de 8 em qualquer um, corrija e renderize de novo. Mande a prévia, a folha e o que conferiu, e espere o OK. Na nuvem, indique os arquivos em `entregas/<pasta>/` e descreva os quadros e tempos em texto.
 
-Se houver fala, rode `python motor/ferramentas/conferir_fala.py --video <pasta>`: ele transcreve o vídeo final e acusa palavra comida no corte e legenda errada.
+Se houver fala e o Whisper estiver disponível, rode `python motor/ferramentas/conferir_fala.py --video <pasta> --final saida/_previa.mp4`. Confira as ocorrências do relatório. Se faltar o modelo e o download estiver fora do escopo, informe o limite da revisão.
 
 ### 8. Final
 
-`node motor/ferramentas/render.mjs --video <pasta> --nome AAAA-MM-DD_assunto_v1` (sobe o número a cada revisão). Entregue o arquivo e escreva:
+`node motor/ferramentas/render.mjs --video <pasta> --nome AAAA-MM-DD_assunto_v1` (sobe o número a cada revisão). Na nuvem, acrescente `--entregar` para copiar o MP4 e a folha para `entregas/<pasta>/`. Ao preparar o pull request, remova dali as cópias da prévia e confira os arquivos incluídos. Abra a folha final e confirme a duração e o áudio. Se houver fala, repita a conferência com o final. Entregue o arquivo e escreva:
 
 1. O que foi feito, em três linhas.
 2. A tabela de cenas: imagem usada, de onde veio, duração.

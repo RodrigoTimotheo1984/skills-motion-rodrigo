@@ -50,6 +50,7 @@ export const Trilho: React.FC<{ dados: Dados; children: React.ReactNode }> = ({ 
   const base = comVoz ? tr?.volume ?? 0.16 : tr?.volumeSemVoz ?? 0.7;
   const alto = comVoz ? tr?.volumeFinal ?? 0.3 : tr?.volumeSemVoz ?? 0.7;
   const sobe = Math.max(9, Math.min(tr?.sobeEm ?? inicioFechamento, fim - 60));
+  const limites = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
   const Passagem = dados.transicao === "corte" ? null : PASSAGENS[dados.transicao ?? "laminas"];
   return (
     <TemaProvider value={montarTema(dados.tema)}>
@@ -65,11 +66,12 @@ export const Trilho: React.FC<{ dados: Dados; children: React.ReactNode }> = ({ 
           <Audio
             src={staticFile(tr.arquivo)}
             startFrom={tr.inicio ?? 0}
-            volume={(q) =>
-              interpolate(q, [0, 8, sobe, sobe + 25, fim - 16, fim - 1], [0, base, base, alto, alto, 0], {
-                extrapolateLeft: "clamp", extrapolateRight: "clamp",
-              })
-            }
+            volume={(q) => {
+              const ganho = interpolate(q, [sobe, sobe + 25], [base, alto], limites);
+              const entrada = interpolate(q, [0, 8], [0, 1], limites);
+              const saida = interpolate(q, [fim - 16, fim - 1], [1, 0], limites);
+              return ganho * entrada * saida;
+            }}
           />
         ) : null}
         {children}

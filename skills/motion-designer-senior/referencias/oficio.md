@@ -10,7 +10,7 @@ O vídeo genérico tem cara de template: degradê roxo-azul, fonte padrão, tudo
 4. **Tipografia com intenção.** Uma família, dois pesos. Corpo grande, pouco texto, alinhamento firme (quase sempre à esquerda na margem). Uma palavra-chave por frase na cor de destaque.
 5. **Movimento com a mesma mão.** Defina no início de que jeito as coisas entram (máscara de baixo, escala com mola, deslize lateral) e mantenha. Consistência parece direção; mistura parece sorteio.
 6. **Detalhe que só quem olhou o material faria:** uma etiqueta apontando a peça certa, o número que sobe junto com o drone, a palavra que aparece no exato momento em que é dita.
-7. **Leia o registro** (`videos/registro.md`) e fuja da abertura, da transição e da trilha do vídeo anterior.
+7. **Leia o registro** (`videos/registro.md`) se já existir e procure variar a abertura, a transição e a trilha em relação ao vídeo anterior.
 
 ## Curvas e tempos (30 qps)
 
@@ -63,8 +63,8 @@ Catálogo com quando usar e quando evitar: `efeitos/LEIA-ME.md`. Mostruário: `n
 
 - Locução: voz natural, sem esticar a duração. Respiro de ~0,4 s entre frases.
 - Trilha: sob a voz ~0,16 de volume (no `video.json`), sobe para ~0,3 no fecho; sem voz, ~0,7.
-- Cortes na batida, fecho num pico. Final em -14 LUFS.
-- Efeito sonoro (whoosh, clique, pop) só nos momentos de assinatura, baixo. Veja `remotion-markup/sfx.md` na skill do Remotion.
+- Com trilha, corte na batida e feche num pico quando fizer sentido. Mire -14 LUFS no final com áudio.
+- Efeito sonoro (whoosh, clique, pop) só nos momentos de assinatura, baixo. Veja a [documentação de áudio do Remotion](https://www.remotion.dev/docs/audio).
 
 ## Exemplo de regras de uma marca (adapte no seu fork)
 

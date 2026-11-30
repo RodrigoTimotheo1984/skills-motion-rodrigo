@@ -15,7 +15,7 @@ Os tipos são pontos de partida, não fôrmas. Misture cenas quando o assunto pe
 
 ## Formato
 
-Durações e pontos de áudio em **quadros** a 30 por segundo (30 = 1 s). A exceção é o `inicio` de cada item de `midia`, em **segundos** dentro do plano. Arquivos são relativos a `midia/`.
+Durações e pontos de áudio em **quadros** a 30 por segundo (30 = 1 s). A exceção é o `inicio` de cada item de `midia`, em **segundos** dentro do plano. Arquivos são relativos a `midia/`. Os trechos abaixo mostram os campos. Para renderizar, a lista `cenas` precisa ter pelo menos uma cena.
 
 ```json
 {
@@ -34,12 +34,12 @@ Durações e pontos de áudio em **quadros** a 30 por segundo (30 = 1 s). A exce
 - `tema`: opcional; só os campos que mudam.
 - `assinatura`: opcional; sem ela vale a de `marca.ts`.
 - `transicao`: `laminas`, `cortina`, `subida` ou `corte`.
-- `vo`: cada trecho é uma frase. `de`/`ate` são quadros dentro do arquivo (cortes no meio das pausas, medidos com `pausas.mjs`); `em` é o quadro do vídeo onde a frase entra.
-- `trilha`: `inicio` pula quadros da música; `volume` vale sob a voz; `volumeSemVoz` (padrão 0,7) sem locução; `sobeEm` é onde a música sobe para o fecho.
+- `vo`: opcional. Cada trecho é uma frase. `de`/`ate` são quadros dentro do arquivo (cortes no meio das pausas, medidos com `pausas.mjs`). `ate` é exclusivo. `em` é o quadro do vídeo onde a frase entra.
+- `trilha`: opcional. `inicio` pula quadros da música. `volume` vale sob a voz. `volumeSemVoz` (padrão 0,7) vale sem locução. `sobeEm` indica onde a trilha sob a voz começa a subir para `volumeFinal`.
 
 ### Cenas
 
-Toda cena tem `tipo`, `duracao` (inteiro, mínimo 30) e, menos o fechamento, `midia`: lista de `{ "arquivo": "clips/NOME.mp4", "inicio": 1.5, "velocidade": 1 }` ou fotos `{ "arquivo": "clips/NOME.jpg", "foco": "50% 30%" }`. Vários itens dividem a duração por igual.
+Toda cena tem `tipo` e `duracao` (inteiro, mínimo 30). Fora do fechamento, use `midia` para a lista de planos `{ "arquivo": "clips/NOME.mp4", "inicio": 1.5, "velocidade": 1 }` ou fotos `{ "arquivo": "clips/NOME.jpg", "foco": "50% 30%" }`. Sem planos, as cenas padrão usam o fundo da marca. Vários itens dividem a duração por igual.
 
 ```json
 { "tipo": "abertura", "duracao": 110, "corte": 48,
@@ -78,4 +78,6 @@ export const Video: React.FC<{ dados: Dados }> = ({ dados }) => (
 
 `Trilho` cuida do áudio, do logo fixo, da barra e das transições nos cortes de `dados.cenas`; por isso as durações em `dados.cenas` precisam bater com as das suas cenas. Leia as cores com `useTema()` e use `titulo()` para a tipografia, para a cena aceitar qualquer tema. Exemplo completo: `videos/_exemplo-conceito/Cenas.tsx`.
 
-Outros formatos (4:5, 16:9): crie `Cenas.tsx` próprio e ajuste `width`/`height` no `_entrada.tsx` gerado pelo `render.mjs` (hoje fixo em 1080x1920); as peças usam `LARGURA`/`ALTURA` de `marca.ts`.
+Na composição padrão, os clipes ficam mudos. Se `Cenas.tsx` tocar o som do primeiro clipe de uma cena, marque essa cena com `volume` maior que zero para `conferir_fala.py` usar esse áudio na comparação. A locução em `vo` tem prioridade.
+
+O motor gera 1080×1920. Para 4:5 ou 16:9, adapte a composição, a área segura e as dimensões na geração da entrada em `render.mjs`. O script recria `_entrada.tsx` a cada render. As peças prontas usam `LARGURA` e `ALTURA` de `marca.ts`.

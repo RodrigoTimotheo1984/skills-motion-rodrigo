@@ -34,6 +34,8 @@ cd skills-motion-rodrigo
 npm install
 npm run exemplo      # videos/_exemplo-padrao/saida/_previa.mp4
 npm run mostruario   # videos/_mostruario-efeitos/saida/_previa.mp4 (todos os efeitos)
+node motor/ferramentas/clipes_de_teste.mjs --video _exemplo-conceito
+node motor/ferramentas/render.mjs --video _exemplo-conceito --previa
 ```
 
 Instalação completa, com placa de vídeo, Python e as skills: [`skills/motion-designer-senior/referencias/instalacao.md`](skills/motion-designer-senior/referencias/instalacao.md).
@@ -45,23 +47,17 @@ O Codex na web (https://chatgpt.com/codex) roda o agente num computador na nuvem
 **Uma vez só, para preparar o ambiente:**
 
 1. Em https://chatgpt.com/codex, conecte o GitHub e libere o acesso ao repositório (o seu fork ou cópia deste).
-2. Em **Settings > Environments**, crie um ambiente para o repositório.
-3. Em **Setup script**, cole: `bash codex/setup.sh`. Ele instala ffmpeg, as bibliotecas que o Chrome do Remotion precisa, as dependências do motor e o Chrome headless.
-4. Em **Agent internet access**, ligue e libere ao menos `fonts.googleapis.com` e `fonts.gstatic.com` (a fonte do motor vem de lá na hora do render). Se for mandar material por link, libere também o site do link (por exemplo `drive.google.com` e `drive.usercontent.google.com`).
+2. Escolha **Work in > Cloud** e crie um ambiente com acesso ao repositório.
+3. No script de instalação, use `bash codex/setup.sh`. Ele instala ffmpeg, as bibliotecas que o Chrome do Remotion precisa, as dependências do motor e o Chrome headless.
+4. Nas configurações de rede do ambiente, libere `fonts.googleapis.com` e `fonts.gstatic.com` para o agente. Se for mandar material por link, libere também os domínios do arquivo e do download (por exemplo `drive.google.com` e `drive.usercontent.google.com`).
 
-**A cada vídeo**, abra uma tarefa no modo **Code** e escreva, por exemplo:
+**A cada vídeo**, abra uma tarefa com esse ambiente e cole o [prompt de produção](codex/PROMPT.md) com o briefing preenchido. Ele inclui uma variante de modo direto.
 
-```
-Leia AGENTS.md. Faça um Reels de 20 s sobre <assunto>, com estes textos: <...>.
-Material: <link público do Drive ou imagens anexadas>. Referência: <link>.
-Mostre o roteiro e o conceito antes de renderizar.
-```
-
-Quando aprovar, ele renderiza com `--entregar` e o vídeo e a folha de quadros vão para `entregas/<vídeo>/`. Peça **Create PR**, abra o pull request no GitHub, clique no `.mp4` e em **Download**.
+Depois de aprovar o roteiro e a prévia, o agente renderiza o final com `--entregar`. O MP4 e a folha de quadros ficam em `entregas/<vídeo>/`. Use a opção de criar pull request do Codex, abra o PR no GitHub e baixe o `.mp4`.
 
 Cuidados:
 
-- **Sem placa de vídeo na nuvem:** o render é por software (`swangle`). Um vídeo de 20 s leva cerca de 1 a 3 minutos.
+- **Sem placa de vídeo na nuvem:** o render é por software (`swangle`). O tempo depende das cenas e dos recursos do ambiente.
 - **Repositório público expõe tudo o que entra nele.** Para trabalho de cliente, crie uma cópia **privada** (botão **Use this template** ou um repositório privado novo com estes arquivos) e use essa no Codex.
 - **Material grande:** o Codex web aceita imagens anexadas na conversa. Vídeo bruto vai por link público (com o domínio liberado no passo 4) ou num commit da cópia privada.
 - **O pull request:** depois de baixar, você pode fechá-lo sem juntar, para o repositório não guardar vídeos.
@@ -86,6 +82,7 @@ Cuidados:
 | `src/pecas.tsx` | Planos com movimento, véu e vinheta, placas, pinos, contadores, cenas prontas (abertura, serviço, informação, número, legenda, fechamento) e três transições |
 | `src/efeitos.tsx` | 14 efeitos opcionais: 6 trocas de cena (janela, giro, faixa, círculo, rasgo, adesivo), 4 de detalhe (aproximação, etiqueta, foco nítido, círculo à mão), título dentro das letras, número em rolo, placar de aeroporto, antes e depois. Catálogo em [`efeitos/LEIA-ME.md`](efeitos/LEIA-ME.md) |
 | `src/Padrao.tsx` | Monta o vídeo a partir do `video.json`; `Trilho` cuida de locução, trilha, logo e transições |
+| `ferramentas/importar.py` | Baixa link do Drive (pasta ou arquivo), Dropbox ou link direto e abre qualquer formato: PSD (com as camadas separadas), AI, PDF, SVG, EPS, PNG/JPG/WebP/GIF, HEIC, RAW, vídeo, áudio, DOCX/PPTX/XLSX, fontes e ZIP. Gera um inventário e uma folha com a miniatura de tudo |
 | `ferramentas/render.mjs` | Confere o `video.json`, renderiza na placa de vídeo, nivela o áudio em -14 LUFS e gera a folha de conferência |
 | `ferramentas/converter.mjs` | Padroniza um plano (1080x1920, 30 qps, mesma cor) e gera a tira de quadros |
 | `ferramentas/pausas.mjs` | Mede as pausas da locução para cortar entre as frases |

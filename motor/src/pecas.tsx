@@ -92,7 +92,7 @@ export const Selo: React.FC = () => {
   const tema = useTema();
   const t = prog(f, 6, 18);
   return (
-    <div style={{ position: "absolute", left: MARGEM, top: 150, display: "flex", alignItems: "center", gap: 18, opacity: t, transform: `translateY(${(1 - t) * -24}px)` }}>
+    <div style={{ position: "absolute", left: MARGEM, top: 294, display: "flex", alignItems: "center", gap: 18, opacity: t, transform: `translateY(${(1 - t) * -24}px)` }}>
       <div style={{ background: "#FFFFFF", borderRadius: 16, padding: "10px 16px 10px 12px", boxShadow: "0 8px 30px rgba(0,0,0,0.28)" }}>
         <Img src={LOGO} style={{ height: 86, display: "block" }} />
       </div>
@@ -215,7 +215,7 @@ export const Abertura: React.FC<{
   const ch = useCaber(chamada ?? "", 62, { peso: 600, largura: UTIL - 116, espaco: 3 });
   return (
     <AbsoluteFill style={{ background: t.noite }}>
-      <Planos midia={midia} duracao={duracao} cortes={corte && midia.length === 2 ? [corte] : undefined} />
+      <Planos midia={midia} duracao={duracao} cortes={corte && midia?.length === 2 ? [corte] : undefined} />
       <Acabamento />
       <AbsoluteFill style={{ background: rgba(t.noite, 0.38) }} />
       <Bloco duracao={duracao} top={560}>
@@ -461,8 +461,8 @@ export const PassagemCortina: React.FC = () => {
   return (
     <AbsoluteFill>
       {Array.from({ length: n }, (_, i) => {
-        const fecha = prog(f, i * 1.2, 9, inOut);
-        const abre = prog(f, 12 + i * 1.2, 10, inOut);
+        const fecha = prog(f, i * 0.65, 7, inOut);
+        const abre = prog(f, 12 + i * 0.65, 7.5, inOut);
         const cor = i % 3 === 2 ? t.destaque : i % 2 ? t.base : t.fundo;
         return (
           <div
