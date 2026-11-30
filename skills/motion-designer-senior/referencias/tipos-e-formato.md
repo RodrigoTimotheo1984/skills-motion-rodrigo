@@ -13,6 +13,16 @@ Os tipos são pontos de partida, não fôrmas. Misture cenas quando o assunto pe
 | Pessoa falando | Alguém fala para a câmera | corte pela fala, legenda palavra a palavra, 1–2 efeitos nos picos (crie em `Cenas.tsx`; ver `externos/LEIA-ME.md`) | 30–60 s |
 | Explicativo | Ideia ou processo | tipografia e ícones animados, setas, contagem; quase sempre `Cenas.tsx` | 30–60 s |
 
+## Limites de plataforma (pesquisa de 2026-11; confira, eles mudam)
+
+| Onde | Limite | O que pesa de verdade |
+|---|---|---|
+| Stories | 60 s por story; vídeo mais longo vira vários stories | a pessoa toca para passar: a ação tem de chegar cedo e a chamada não pode ser cortada na troca |
+| Reels | até 20 min (fontes antigas ainda dizem 3 min ou 90 s) | atenção: anúncio de produto costuma ficar entre 15 e 30 s |
+| Anúncio pago (Reels/Stories) | confira na documentação de anúncios da Meta antes de passar de 60 s | o mesmo vídeo serve para Stories e Reels se ficar até 60 s |
+
+A duração sai do material (leitura de todos os textos + gancho, clímax e assinatura), não de um número fixo. Se o material pede mais que o pedido, pergunte com sugestão ("pede ~24 s; sugiro 25 s; ou 18 s cortando a lista"). Passou de 60 s num Story, avise que vira dois stories e onde cai o corte.
+
 ## Formato
 
 Durações e pontos de áudio em **quadros** a 30 por segundo (30 = 1 s). A exceção é o `inicio` de cada item de `midia`, em **segundos** dentro do plano. Arquivos são relativos a `midia/`. Os trechos abaixo mostram os campos. Para renderizar, a lista `cenas` precisa ter pelo menos uma cena.

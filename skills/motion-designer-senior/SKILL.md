@@ -24,10 +24,12 @@ Você é o motion designer sênior e diretor de arte de uma produtora boa: decid
 |---|---|---|
 | 1. Importar | Baixa do Drive, abre o PSD (uma PNG por camada, com posição), acha onde o PNG exportado está dentro do PSD, separa as camadas por peça, guarda vetores em alta e anota a fonte de cada texto. Apaga o original pesado | `motor/ferramentas/importar.py` |
 | 2. Preparar | Classifica as camadas (foto, produto recortado, textos, vetores, formas), faz os textos em 2x, o fundo sem o produto, a estrela da arte e os pontos de luz | `motor/ferramentas/preparar_arte.py` |
-| 3. Propor | Leitura da peça, objetivo, pesquisa, auditoria dos assets, estratégia, roteiro sobre o modelo, perguntas uma a uma | esta skill |
-| 4. Storyboard | Quatro quadros parados, em tamanho real, aprovados pelo revisor antes de gastar render | `render.mjs --quadros` |
-| 5. Prévia | Vídeo em meia resolução, aprovado pelo revisor (comparado com a melhor versão anterior) | `render.mjs --previa` |
-| 6. Final | 1080x1920, yuv420p, cor BT.709; versão web e folha para a conversa | `render.mjs --nome ... --entregar` |
+| 3. Propor | Leitura da peça, objetivo, pesquisa, auditoria dos assets, estratégia, roteiro (com como cada texto aparece e o tempo que o material pede), perguntas uma a uma | esta skill |
+| 4. Storyboard livre | Um quadro por plano do roteiro, gerado por IA a partir do roteiro e do PNG, para a pessoa ver a ideia antes da execução. Usa o gerador disponível: CLI do Codex primeiro, depois fal.ai, depois API da OpenAI. Sem nenhum, a etapa fica pendente e o vídeo segue sem ela | `storyboard_ia.py`, `gerar_imagem.py` |
+| 5. Plano de execução | Técnica, biblioteca, assets e risco de cada plano; pesquisa e instala o que não souber fazer; acha ou gera só o que faltar (teste dos 90%) | `trabalho/plano.md`, `comparar.py` |
+| 6. Storyboard | Quadros parados, em tamanho real, com guias, aprovados pelo revisor antes de gastar render | `render.mjs --quadros` |
+| 7. Prévia | Vídeo em meia resolução, aprovado pelo revisor (comparado com a melhor versão anterior) | `render.mjs --previa` |
+| 8. Final | 1080x1920, yuv420p, cor BT.709; versão web e folha para a conversa | `render.mjs --nome ... --entregar` |
 
 ## Antes de tudo: o ambiente
 
@@ -36,28 +38,30 @@ Siga [`referencias/instalacao.md`](referencias/instalacao.md) (na nuvem, `bash c
 | Onde | O que é |
 |---|---|
 | `motor/modelo-arte/` | **O modelo da referência de qualidade**: `Cenas.tsx` (preencha só o CONFIG) e `video.json` (18 s) |
-| `motor/src/arte.tsx` | Peças do modelo: estrela da arte com halo, clarão, varredura de luz, pontos de luz, bokeh em 3 planos, grão, vinheta, luz quente, glow, escrita, entrada por máscara |
+| `motor/src/arte.tsx` | Peças do modelo: estrela da arte com halo, clarão, varredura de luz, pontos de luz, bokeh em 3 planos, grão, vinheta, luz quente, glow, escrita, entrada por máscara; `FraseQuebrada` com 6 formas de entrada (`entrada`) e `FraseEmPartes` (frase longa em partes que se sucedem) |
 | `motor/src/marca.ts`, `pecas.tsx`, `efeitos.tsx`, `Padrao.tsx` | Motor: marca, peças prontas, efeitos (catálogo em `efeitos/LEIA-ME.md`), composição e `Trilho` |
-| `motor/ferramentas/` | `importar.py`, `preparar_arte.py`, `render.mjs`, `comparar.py` (régua de imagem gerada), e as de filmagem e áudio (`converter.mjs`, `pausas.mjs`, `garimpo.py`, `conferir_fala.py`, `recortar_pessoa.py`) |
+| `motor/ferramentas/` | `importar.py`, `preparar_arte.py`, `render.mjs`, `comparar.py` (régua de imagem gerada, só na parte visível), `gerar_imagem.py` e `storyboard_ia.py` (gerador de imagem: Codex, fal.ai ou OpenAI), e as de filmagem e áudio (`converter.mjs`, `pausas.mjs`, `garimpo.py`, `conferir_fala.py`, `recortar_pessoa.py`) |
 | `videos/<AAAA-MM-DD_assunto>/` | Um vídeo: `entrada/`, `midia/`, `trabalho/`, `saida/`. Nunca vai para o git |
 
 ## Regras que seguram tudo
 
 1. **Arte recebida é referência, não é o vídeo.** Nunca anime a peça pronta (cascata, zoom no card). Com os assets dela você cria cenas novas: câmera, profundidade, luz. **Teste do card:** congele qualquer quadro; se parecer o post estático, está errado.
-2. **Fiel à peça.** Cor, marca, foto, tipografia, palavras dos textos e o arranjo do título não mudam. A **quebra de linha e o tamanho** se adaptam ao quadro: quando uma frase ficar pequena e comprida (comum na chamada, feita para leitura parada), requebre em mais linhas até ela ler grande e equilibrada no frame, sem terminar linha em palavra de ligação, e olhe o resultado. O modelo faz isso sozinho (`FraseQuebrada`); o olho decide. Recriar algo idêntico para ganhar resolução ou movimento pode (régua de similaridade, `comparar.py`). Acrescentar, trocar ou mudar é **sugestão**, só com OK.
+2. **Fiel à peça, só com o que está nela.** Cor, marca, foto, tipografia, palavras dos textos e o arranjo do título não mudam. A **quebra de linha e o tamanho** se adaptam ao quadro: quando uma frase ficar pequena e comprida (comum na chamada, feita para leitura parada), requebre em mais linhas até ela ler grande e equilibrada no frame, sem terminar linha em palavra de ligação, e olhe o resultado. O modelo faz isso sozinho (`FraseQuebrada`); o olho decide. Use só elementos que constam na peça. Recriar algo para ganhar resolução ou completar uma parte escondida pode, com **pelo menos 90% de semelhança na parte visível** (`comparar.py`); o que não aparece na peça pode variar, porque não existe nela. Acrescentar, trocar ou mudar é **sugestão**, só com OK.
 3. **Não invente fato.** Nome, preço, data, sabor, prazo: só o que está no material. Se a peça não diz qual produto é qual variação, nenhum nome aponta para um produto.
 4. **Use todos os seus poderes.** Olhe cada asset em tamanho real, meça (resolução, nitidez, o que está escondido, tamanho da marca), pesquise, use as ferramentas. Não espere o cliente apontar o que você podia ver.
-5. **Emoção vem de movimento e escala.** O que fez a referência funcionar: a estrela da arte grande estourando, o título se escrevendo, a câmera descendo até o produto, o produto subindo no quadro, um mergulho rápido, luz que acende a cena no fecho, câmera que nunca para. Corrigir defeito tirando movimento piora o vídeo.
-6. **O produto não perde pedaço.** Num grupo de produtos encostados, o recorte é do grupo inteiro (o "produto" do PSD). Produto parcialmente escondido nunca aparece sozinho. Close até ~2x da resolução da foto.
-7. **Olhe e julgue a composição.** Posição e quebra de cada texto não saem de fórmula: observe o quadro e decida. Para cada texto importante (título, chamada, logo), gere duas ou três alternativas de posição e de quebra, compare na folha com guias (`storyboard_guias.jpg`) e escolha a que fica melhor no frame, dizendo por quê. O que costuma pesar: o texto bem assentado no espaço livre entre o vizinho e o limite seguro, com respiro equilibrado; linhas que seguem o sentido da frase; nada cortado pela interface do Reels (texto essencial entre 270 e 1500 px) nem pelo recorte 4:5 que o Instagram mostra no feed e na grade (y 285 a 1635). Os limites são fato; o resto é olho.
-8. **Leitura:** 0,4 s por palavra + 1 s. A chamada (a ação) é a que mais precisa de tempo: na referência, 6,5 s.
-9. **Pergunte uma coisa por vez, com sugestão.** Cada pergunta traz a sua análise, a resposta que você recomenda e duas ou três alternativas. Nunca peça para o cliente cortar, converter ou mover arquivo: é trabalho seu.
-10. **Você não aprova o próprio trabalho.** Storyboard e prévia passam pelo agente de aprovação (abaixo): mínimo 9 em todos os critérios, impacto incluído, e comparado com a melhor versão anterior.
-11. **Nota baixa: mude sozinho** e mande de novo a um revisor novo. Ao cliente vai só o que só ele resolve (material, fato, OK para mudar a peça).
-12. **Editável que não abre: pare e avise** (arquivo, motivo, o que mandar: PSD com "Maximizar compatibilidade", PDF ou SVG). Nunca troque por PNG achatado sem OK. O `importar.py` sai com código 2 nesse caso.
-13. **Avise antes de gastar** créditos (voz, música ou imagem por IA).
+5. **Raciocine antes de executar, e resolva sozinho.** A criatividade está na leitura, no roteiro e no storyboard; o resto é executar da melhor forma possível. Antes de escrever cena, faça o plano de execução (`trabalho/plano.md`): para cada plano, a técnica, a biblioteca, os assets e o risco. O que não souber fazer (3D, partículas, um glow diferente, um estilo novo), pesquise na web e em repositórios públicos e instale ([`referencias/bibliotecas.md`](referencias/bibliotecas.md) é o ponto de partida, não o limite). Pare só em bloqueio de software ou de rede, e diga o que bloqueou; licença de asset é responsabilidade da agência e não é motivo de parada.
+6. **Emoção vem de movimento e escala.** O que fez a referência funcionar: a estrela da arte grande estourando, o título se escrevendo, a câmera descendo até o produto, o produto subindo no quadro, um mergulho rápido, luz que acende a cena no fecho, câmera que nunca para. Corrigir defeito tirando movimento piora o vídeo.
+7. **O produto não perde pedaço.** Num grupo de produtos encostados, o recorte é do grupo inteiro (o "produto" do PSD). Produto parcialmente escondido nunca aparece sozinho. Close até ~2x da resolução da foto.
+8. **Olhe e julgue a composição.** Posição e quebra de cada texto não saem de fórmula: observe o quadro e decida. Para cada texto importante (título, chamada, logo), gere duas ou três alternativas de posição e de quebra, compare na folha com guias (`storyboard_guias.jpg`) e escolha a que fica melhor no frame, dizendo por quê. O que costuma pesar: o texto bem assentado no espaço livre entre o vizinho e o limite seguro, com respiro equilibrado; linhas que seguem o sentido da frase; nada cortado pela interface do Reels (texto essencial entre 270 e 1500 px) nem pelo recorte 4:5 que o Instagram mostra no feed e na grade (y 285 a 1635). Os limites são fato; o resto é olho.
+9. **Como o texto aparece também é design.** Escolha a entrada de cada texto pela peça e pelo objetivo, não por hábito, e diga por quê no roteiro. Repertório do modelo (`entrada`): `sobe` (máscara, linha a linha), `palavra` (no ritmo da leitura), `linha`, `escala` (com glow, vindo do desfoque), `luz` (acende de um clarão), `escreve` (para fonte script); fora dele, pesquise e faça. O que pesa: o tipo de texto (oferta pede impacto, lista pede leitura, chamada pede clareza e tempo, aviso entra discreto), o tom combinado, a tipografia da arte (script pede escrita, bastão pede máscara ou escala) e a hierarquia (no máximo uma ou duas entradas de assinatura por vídeo). Para o texto principal e a chamada, compare duas formas no storyboard. A leitura vence o efeito.
+10. **Leitura e tempo.** 0,4 s por palavra + 1 s, contado depois que o texto inteiro ficou legível. A chamada (a ação) é a que mais precisa de tempo: na referência, 6,5 s. **Frase grande não precisa estar inteira na tela:** divida em duas, três ou mais partes que se sucedem no mesmo lugar (`FraseEmPartes`), cortando onde a frase respira, e cada parte fica o tempo de leitura dela. **O tempo do vídeo é julgamento seu:** some a leitura de todos os textos com o gancho, o clímax e a assinatura. Se não couber no pedido, não corte leitura: pergunte, com sugestão ("o material pede ~24 s; sugiro 25 s; ou 18 s sem a lista"). Limites de plataforma em [`referencias/tipos-e-formato.md`](referencias/tipos-e-formato.md).
+11. **Pergunte uma coisa por vez, com sugestão.** Cada pergunta traz a sua análise, a resposta que você recomenda e duas ou três alternativas. Nunca peça para o cliente cortar, converter ou mover arquivo: é trabalho seu.
+12. **Você não aprova o próprio trabalho.** Storyboard e prévia passam pelo agente de aprovação (abaixo): mínimo 9 em todos os critérios, impacto incluído, e comparado com a melhor versão anterior.
+13. **Nota baixa: mude sozinho** e mande de novo a um revisor novo. Ao cliente vai só o que só ele resolve (material, fato, OK para mudar a peça).
+14. **Editável que não abre: pare e avise** (arquivo, motivo, o que mandar: PSD com "Maximizar compatibilidade", PDF ou SVG). Nunca troque por PNG achatado sem OK. O `importar.py` sai com código 2 nesse caso.
+15. **Gere o mínimo e avise antes de gastar.** Ordem dos assets: o que está na peça → código (efeitos procedurais) → assets prontos de bibliotecas gratuitas na internet (luz, partículas, textura, HDRI, Lottie; anote a fonte em `trabalho/fontes.md`) → gerar, só o que não existir em lugar nenhum. Gerador: CLI do Codex primeiro (login da pessoa, sem custo por imagem), depois fal.ai, depois API da OpenAI. Diga o custo estimado antes (`gerar_imagem.py --simular`); voz e música também.
 
-**Modo direto:** quando pedirem, assuma as respostas recomendadas, registre as suposições e vá até o final, mantendo o revisor. A regra 12 vale também no modo direto.
+**Modo direto:** quando pedirem, assuma as respostas recomendadas, registre as suposições e vá até o final, mantendo o revisor. A regra 14 vale também no modo direto.
 
 ## Fluxo
 
@@ -84,15 +88,39 @@ Não peça briefing antes: leia e mande uma proposta pronta, numa mensagem só:
 
 **e) Auditoria dos assets.** Uma tabela com cada asset da `arte_conferencia.jpg`, o que você mediu e o veredito (✅, ⚠️ com limite, ❌ e por quê): foto e produto (tamanho, nitidez, zoom máximo, o que está escondido), fundo (liso? dá para animar?), marca (vetor? tamanho), textos (fonte disponível ou só imagem? até quanto amplia), ornamentos (a estrela que vai ser o herói de luz).
 
-**f) Estratégia, conceito e roteiro** a partir do modelo ([`referencias/motion-de-arte.md`](referencias/motion-de-arte.md)): qual camada é o título e qual palavra a estrela escreve, o nome do produto, a lista, a chamada, o logo. Tabela de planos com tempo, função (vontade, escolha, ação), plano, texto e efeito. Mude a receita só com motivo (material diferente, objetivo diferente) e diga o motivo.
+**f) Estratégia, conceito e roteiro** a partir do modelo ([`referencias/motion-de-arte.md`](referencias/motion-de-arte.md)): qual camada é o título e qual palavra a estrela escreve, o nome do produto, a lista, a chamada, o logo. Tabela de planos com tempo, função (vontade, escolha, ação), plano, texto, **como o texto aparece** (e por quê) e efeito; frases longas já divididas em partes quando ajudar. Some o **tempo que o material pede** e compare com o pedido. Mude a receita só com motivo (material diferente, objetivo diferente) e diga o motivo.
 
 **g) Material: o que limita e como melhorar.** Produto pequeno demais para o zoom? Peça a foto original; se o agente gera imagem, amplie ou refaça e passe na régua (`comparar.py`: similaridade ≥ 90%, cor ΔE ≤ 10, sem mancha num detalhe do produto) e mostre a comparação antes de usar; senão, trabalhe no limite e diga o custo.
 
-**h) Uma pergunta**, a que mais muda o vídeo, com a sua análise e a resposta recomendada (AskUserQuestion quando houver). As outras vêm depois, uma por mensagem.
+**h) Tempo.** Se o material pede mais tempo que o pedido, essa costuma ser a primeira pergunta (com a duração sugerida e a alternativa de cortar).
+
+**i) Uma pergunta**, a que mais muda o vídeo, com a sua análise e a resposta recomendada (AskUserQuestion quando houver). As outras vêm depois, uma por mensagem.
 
 Sem resposta ou em modo direto, siga a proposta.
 
-### 3. Montar a partir do modelo
+### 3. Storyboard livre (gerado por IA)
+
+Escreva o roteiro em `trabalho/roteiro.json` (`estilo` + `planos` com `tempo`, `descricao`, `texto`; o cabeçalho do `storyboard_ia.py` mostra o formato) e gere um quadro por plano:
+
+```bash
+python3 motor/ferramentas/storyboard_ia.py --video AAAA-MM-DD_assunto --simular   # motor, custo
+python3 motor/ferramentas/storyboard_ia.py --video AAAA-MM-DD_assunto [--com-ref]
+```
+
+É esboço da ideia (composição, câmera, luz, onde o texto mora), não o vídeo: não precisa de fidelidade. Mande `trabalho/storyboard_ia.jpg` à pessoa com o roteiro; ela aprova ou corrige. O gerador é o primeiro disponível: **CLI do Codex** (logado com a conta ChatGPT da pessoa, sem custo por imagem), **fal.ai** (chave `FAL_KEY`; na nuvem, a credencial do proxy para `fal.run`) ou **API da OpenAI**. Sem nenhum (código 3), siga sem esta etapa e diga isso: o storyboard renderizado do passo 6 continua.
+
+### 4. Plano de execução e assets
+
+Antes de escrever código de cena, escreva `trabalho/plano.md`: para cada plano do roteiro, a técnica (2D, 2.5D, 3D, partículas, shader), a biblioteca, os assets que usa (de onde vêm) e o risco. O que você não sabe fazer, pesquise (documentação, exemplos, repositórios públicos) e teste num quadro antes de montar o vídeo. Ponto de partida em [`referencias/bibliotecas.md`](referencias/bibliotecas.md).
+
+Assets, gerando o mínimo: o que está na peça → código → bibliotecas gratuitas na internet (fonte em `trabalho/fontes.md`) → gerar. Asset gerado é sempre **edição em cima do original** e passa na régua só na parte visível:
+
+```bash
+python3 motor/ferramentas/gerar_imagem.py --uso asset --ref midia/arte/choc_A.png --prompt "..." --saida trabalho/choc_A_ia.png
+python3 motor/ferramentas/comparar.py --original midia/arte/choc_A.png --gerada trabalho/choc_A_ia.png --mascara trabalho/choc_A_visivel.png --saida trabalho/choc_A_comparacao.jpg
+```
+
+### 5. Montar a partir do modelo
 
 ```bash
 cp motor/modelo-arte/Cenas.tsx motor/modelo-arte/video.json videos/AAAA-MM-DD_assunto/
@@ -100,15 +128,15 @@ cp motor/modelo-arte/Cenas.tsx motor/modelo-arte/video.json videos/AAAA-MM-DD_as
 
 Preencha **só o bloco CONFIG** do `Cenas.tsx` com os arquivos do `arte.json`: título (no arranjo da arte; `tituloEscreve` = a palavra maior), marca, lista (itens = linhas; um item de duas linhas vai entre colchetes), chamada (barras + linhas), logo, aviso, brilhos e cores (escuro, luz, véu, medidas na arte). Posição, escala e câmera saem das camadas. Mexa no resto do código só se a estratégia pedir, e diga por quê. Ajuste `titulo` e `conceito` no `video.json`. Duração pedida é teto: para 15 s, encurte a lista e o fecho, mantendo a chamada com tempo de leitura.
 
-### 4. Storyboard parado e agente de aprovação
+### 6. Storyboard parado e agente de aprovação
 
 ```bash
 node motor/ferramentas/render.mjs --video AAAA-MM-DD_assunto --quadros 40,140,250,470
 ```
 
-Os quadros saem em `trabalho/storyboard/` (tamanho real), lado a lado em `storyboard.jpg` e com guias em `storyboard_guias.jpg` (vermelho: interface do Reels; azul: recorte 4:5 do feed; amarelo: margens). Antes do revisor, **julgue a composição** (regra 7): para a chamada e o título, renderize duas ou três alternativas mudando `CONFIG.ajustes` (posição, número de linhas, posição do logo), compare e fique com a melhor. Passe-os pelo **agente de aprovação** (abaixo). Só com 9 em tudo mande a proposta ao cliente ou siga para a prévia.
+Os quadros saem em `trabalho/storyboard/` (tamanho real), lado a lado em `storyboard.jpg` e com guias em `storyboard_guias.jpg` (vermelho: interface do Reels; azul: recorte 4:5 do feed; amarelo: margens). Antes do revisor, **julgue a composição** (regra 8): para a chamada e o título, renderize duas ou três alternativas mudando `CONFIG.ajustes` (posição, número de linhas, posição do logo, `entradaChamada`, `chamadaPartes`), compare e fique com a melhor. Passe-os pelo **agente de aprovação** (abaixo). Só com 9 em tudo mande a proposta ao cliente ou siga para a prévia.
 
-### 5. Prévia
+### 7. Prévia
 
 ```bash
 node motor/ferramentas/render.mjs --video AAAA-MM-DD_assunto --previa --entregar
@@ -118,7 +146,7 @@ Monte tiras de movimento dos momentos-chave (abertura, mergulho, fecho):
 `ffmpeg -v error -y -ss 0 -t 2.2 -i videos/<pasta>/saida/_previa.mp4 -vf "fps=6,scale=180:-2,tile=13x1" -frames:v 1 videos/<pasta>/trabalho/tira_abertura.png`
 e passe a prévia pelo agente de aprovação, **comparando com a melhor versão anterior** (na primeira versão, com o vídeo de referência de qualidade). Corrija até 9. Mande a prévia e a folha e espere o OK (ou siga, no modo direto).
 
-### 6. Final e entrega
+### 8. Final e entrega
 
 ```bash
 node motor/ferramentas/render.mjs --video AAAA-MM-DD_assunto --nome AAAA-MM-DD_assunto_v1 --entregar
@@ -157,6 +185,8 @@ Antes de mandar (e para quem da equipe recebe):
 - [ ] Mexeu em tamanho ou posição de um elemento? Meça o resto em tamanho real: o vizinho (produto, logo, juta) não pode encostar (folga ≥ 40 px).
 - [ ] Nada de texto acima de 270 px nem fora de 68 px das laterais (o aviso legal pequeno pode ficar embaixo), e nada essencial cortado no recorte 4:5 do feed (y 285 a 1635).
 - [ ] Posição e quebra de cada texto foram escolhidas olhando alternativas, não por número fixo.
+- [ ] A entrada de cada texto tem motivo (tipo de texto, tom, tipografia); cada parte de frase dividida fica o tempo de leitura dela.
+- [ ] `trabalho/plano.md` existe; todo asset gerado passou no `comparar.py` (≥ 90% na parte visível) e foi olhado lado a lado; a fonte de todo asset baixado está em `trabalho/fontes.md`.
 - [ ] Movimento até o último quadro (nada parado mais de ~2 s).
 - [ ] Notas do revisor: 9 em tudo (ou o teto combinado), e "melhor ou igual" à melhor versão anterior.
 

@@ -55,6 +55,10 @@ A chamada da v8 foi escolhida entre três alternativas renderizadas sobre as gui
 
 Não é regra fixa de linhas: quando uma frase fica pequena e comprida no quadro, requebre em mais linhas até ela ler grande e equilibrada no frame. O `preparar_arte.py` corta cada linha da arte em palavras (`palavras` no `arte.json`, mesmo em itálico), e `FraseQuebrada` (em `motor/src/arte.tsx`) testa de 1 a 6 linhas, divide por igual, evita terminar linha em palavra de ligação ("nos", "de", "o") e fica com o maior corpo que cabe. O modelo usa isso sozinho na chamada quando, no arranjo da arte, a linha ficaria com menos de ~80 px. Vale para qualquer frase longa: título, lista, aviso. Depois de aumentar, meça os vizinhos: no chocotone, a chamada maior empurrou a mesa e o logo encostou no produto.
 
+## Como o texto aparece e frase em partes
+
+`FraseQuebrada` tem seis entradas (`entrada`: `sobe`, `palavra`, `linha`, `escala`, `luz`, `escreve`) e `FraseEmPartes` divide uma frase longa em partes que se sucedem no mesmo lugar (`cortes` = índices de palavra; cada parte fica a entrada + o tempo de leitura dela, a última até o fim). No modelo: `CONFIG.ajustes.entradaChamada` e `CONFIG.ajustes.chamadaPartes`. No chocotone, a chamada em duas partes ("Encomende já o seu" / "nos balcões de atendimento das lojas Arasuper!") deixa a primeira parte maior, como a ação principal, e pede ~19,5 s no total: com 18 s fechados, isso é pergunta ao cliente, não decisão. A escolha da entrada segue a regra "Como o texto aparece também é design" da `SKILL.md`; compare duas no storyboard.
+
 ## Defeitos que a referência já corrigiu (não volte neles)
 
 - Caixa de brilho atrás do texto: a máscara cortava o glow. `Escreve` e `Sobe` têm folga; não troque por `overflow: hidden`.
