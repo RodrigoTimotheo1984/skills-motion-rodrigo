@@ -21,7 +21,7 @@ O que tem no repositório:
 | `motor/src/pecas.tsx` | Peças: planos com movimento, tipografia, cenas prontas, transições |
 | `motor/src/efeitos.tsx` | Efeitos opcionais (trocas de cena, destaque de detalhe, título, número). Catálogo em `efeitos/LEIA-ME.md` |
 | `motor/src/Padrao.tsx` | Monta o vídeo a partir do `video.json`. `Trilho` cuida de áudio, marca e transições |
-| `motor/ferramentas/` | `converter.mjs` (padroniza planos), `pausas.mjs` (mede pausas da locução), `importar.py` (baixa link do Drive e abre qualquer arquivo: psd, ai, pdf, svg, heic, docx, pptx, zip, vídeo, áudio, fonte), `render.mjs` (confere, renderiza, gera a folha), `garimpo.py` (folhas de quadros de uma pasta de brutos), `conferir_fala.py` (reouve o vídeo), `recortar_pessoa.py` (texto atrás de quem fala) |
+| `motor/ferramentas/` | `converter.mjs` (padroniza planos), `pausas.mjs` (mede pausas da locução), `importar.py` (baixa link do Drive e abre qualquer arquivo: psd, ai, pdf, svg, heic, docx, pptx, zip, vídeo, áudio, fonte), `render.mjs` (confere, renderiza, gera a folha), `comparar.py` (régua de similaridade de imagem gerada ou ampliada com a original: mínimo 90%), `garimpo.py` (folhas de quadros de uma pasta de brutos), `conferir_fala.py` (reouve o vídeo), `recortar_pessoa.py` (texto atrás de quem fala) |
 | `videos/<AAAA-MM-DD_assunto>/` | Um vídeo: `entrada/`, `video.json`, `midia/`, `trabalho/`, `saida/` |
 | `videos/_exemplo-*`, `_mostruario-efeitos` | Exemplos que renderizam com planos sintéticos |
 | `externos/LEIA-ME.md` | Outros projetos abertos que valem estudo, com créditos |
@@ -92,8 +92,17 @@ Não peça briefing antes: **leia o material e mande uma proposta pronta**. Quem
 
 **f) Material: o que limita e o que dá para melhorar.** Meça o tamanho do produto no material (em px) e compare com o zoom que o roteiro pede: acima de ~2x, borra. Ofereça caminhos, do melhor para o pior:
 1. Pedir a foto original do ensaio em resolução cheia, ou o logo em vetor.
-2. **Se o agente gera imagem** (o Codex gera; o Claude Code não): ampliar ou refazer o close do produto, **montar uma comparação lado a lado com o original** e mostrar dizendo o que ficou fiel e o que mudou. Só usar com OK. O produto precisa continuar sendo o mesmo (forma, cobertura, selo, cor); imagem gerada nunca inventa produto, pessoa ou lugar.
-3. Ampliação local por IA, se o ambiente tiver, com a mesma comparação.
+2. **Se o agente gera imagem** (o Codex gera; o Claude Code não): ampliar ou refazer o close do produto e passar pela **régua de similaridade** abaixo. O produto precisa continuar sendo o mesmo (forma, cobertura, selo, cor); imagem gerada nunca inventa produto, pessoa ou lugar.
+3. Ampliação local por IA, se o ambiente tiver, com a mesma régua.
+
+**Régua de similaridade (imagem gerada ou ampliada):** rode
+`python motor/ferramentas/comparar.py --original <arquivo> --recorte x,y,largura,altura --gerada <arquivo> --saida videos/<vídeo>/trabalho/comparacao.jpg`.
+Ela entra no vídeo só se cumprir as três condições:
+- **similaridade de pelo menos 90%** (SSIM, medido na resolução da original);
+- **cor com ΔE até 10** (até 6 não se percebe);
+- **nenhuma mancha vermelha concentrada** num detalhe do produto (selo, recheio, cobertura, rótulo) no mapa "o que mudou". Uma invenção pequena pode passar perto de 90%; o mapa pega.
+
+Abaixo disso, gere de novo ou desista da imagem. Aprovada, **mostre a folha de comparação** à pessoa com a nota e peça o OK antes de usar.
 4. Trabalhar no limite (zoom de até ~2x) e dizer o que isso custa ao roteiro.
 
 **g) Perguntas que mudam o vídeo**, com opções, no máximo três: o que o material não diz e que o roteiro precisa (qual produto é qual sabor, prazo, preço), o áudio (locução e trilha, só trilha, sem áudio) e a trilha, se houver (duas ou três candidatas com trecho de até 20 s).
