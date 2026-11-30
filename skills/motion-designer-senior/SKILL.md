@@ -38,8 +38,9 @@ Leia o cabeçalho de cada ferramenta antes de usar. Rode os comandos a partir da
 6. **Não invente fato.** Nome, número, preço, data, cargo e slogan vêm do material. O que não der para confirmar, pergunte.
 7. **Avise antes de gastar.** Geração de voz, música ou imagem por IA gasta créditos: peça o OK antes.
 8. **Olhe antes de mostrar.** Confira a folha e os quadros extraídos (etapa 7). Se o ambiente impedir a inspeção visual ou sonora, diga o que ficou pendente.
+9. **Editável não abriu? Pare e avise.** Se um PSD, AI, PDF, SVG, InDesign ou qualquer arquivo editável não abrir, ou abrir sem as camadas, diga qual arquivo, o motivo exato e o que a pessoa pode mandar (PSD salvo com "Maximizar compatibilidade", .ai com "Criar arquivo compatível com PDF", PDF ou SVG exportado). **Nunca troque por PNG/JPG achatado sem o OK dela:** perder as camadas muda o motion. O `importar.py` sai com código 2 nesse caso. Anexo de chat tem limite de tamanho; arquivo grande vem por link do Drive, que não tem limite.
 
-Quando a pessoa pedir **modo direto**, escolha a direção, registre as suposições e avance pelas duas paradas sem aguardar OK. Mantenha a conferência da prévia e do final. Ainda peça dados indispensáveis e autorização para gastos ou publicação, se faltarem.
+Quando a pessoa pedir **modo direto**, escolha a direção, registre as suposições e avance pelas duas paradas sem aguardar OK. A regra 9 vale também no modo direto: editável que não abre é motivo de parar e avisar. Mantenha a conferência da prévia e do final. Ainda peça dados indispensáveis e autorização para gastos ou publicação, se faltarem.
 
 ## Pedir referências
 
