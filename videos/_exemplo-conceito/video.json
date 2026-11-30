@@ -1,0 +1,85 @@
+{
+  "titulo": "EXEMPLO de conceito próprio (Cenas.tsx). Rode antes: node motor/ferramentas/clipes_de_teste.mjs --video _exemplo-conceito",
+  "tipo": "servicos",
+  "conceito": "Os nomes dos serviços empilham na abertura, um por batida; cortina entre os blocos.",
+  "transicao": "cortina",
+  "cenas": [
+    {
+      "tipo": "abertura",
+      "duracao": 126,
+      "corte": 52,
+      "linhas": [
+        {
+          "numero": 4,
+          "texto": "serviços"
+        }
+      ],
+      "chamada": "Oficina na estrada",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_A.mp4"
+        },
+        {
+          "arquivo": "clips/CLIPE_B.mp4",
+          "inicio": 2
+        }
+      ]
+    },
+    {
+      "tipo": "servico",
+      "duracao": 93,
+      "servico": "Revisão",
+      "locais": [
+        "Centro"
+      ],
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_C.mp4"
+        }
+      ]
+    },
+    {
+      "tipo": "servico",
+      "duracao": 93,
+      "servico": "Troca de óleo",
+      "locais": [
+        "Zona Norte"
+      ],
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_D.mp4"
+        }
+      ]
+    },
+    {
+      "tipo": "servico",
+      "duracao": 93,
+      "servico": "Alinhamento",
+      "locais": [
+        "Bairro Alto"
+      ],
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_E.mp4"
+        }
+      ]
+    },
+    {
+      "tipo": "servico",
+      "duracao": 93,
+      "servico": "Pneus",
+      "locais": [
+        "Centro"
+      ],
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_F.mp4"
+        }
+      ]
+    },
+    {
+      "tipo": "fechamento",
+      "duracao": 100
+    }
+  ]
+}

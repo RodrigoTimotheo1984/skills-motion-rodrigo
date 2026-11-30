@@ -1,0 +1,201 @@
+{
+  "titulo": "MOSTRUÁRIO da biblioteca de efeitos (motor/src/efeitos.tsx), com planos sintéticos. Rode antes: node motor/ferramentas/clipes_de_teste.mjs --video _mostruario-efeitos",
+  "cenas": [
+    {
+      "tipo": "tituloJanela",
+      "duracao": 80,
+      "nome": "TituloJanela [10]",
+      "uso": "Abertura: a filmagem dentro de uma palavra-tema",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_A.mp4",
+          "inicio": 0.5
+        }
+      ]
+    },
+    {
+      "tipo": "aproxima",
+      "duracao": 75,
+      "nome": "Aproxima [89]",
+      "uso": "Do plano aberto até o detalhe",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_B.mp4",
+          "inicio": 1
+        }
+      ]
+    },
+    {
+      "tipo": "etiqueta",
+      "duracao": 80,
+      "nome": "Etiqueta [94]",
+      "uso": "Apontar e nomear o que aparece",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_B.mp4",
+          "inicio": 4
+        }
+      ]
+    },
+    {
+      "tipo": "circulo",
+      "duracao": 70,
+      "nome": "CirculoMao [36]",
+      "uso": "Circular um detalhe, como caneta",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_C.mp4",
+          "inicio": 0.5
+        }
+      ]
+    },
+    {
+      "tipo": "foco",
+      "duracao": 90,
+      "nome": "FocoNitido [95]",
+      "uso": "Só uma área nítida guia o olhar",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_D.mp4",
+          "inicio": 0.3
+        }
+      ]
+    },
+    {
+      "tipo": "numero",
+      "duracao": 80,
+      "nome": "NumeroRolo [35]",
+      "uso": "Número que rola até parar",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_E.mp4",
+          "inicio": 5
+        }
+      ]
+    },
+    {
+      "tipo": "placar",
+      "duracao": 90,
+      "nome": "Placar [79]",
+      "uso": "Letras de painel de aeroporto",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_F.mp4",
+          "inicio": 2
+        }
+      ]
+    },
+    {
+      "tipo": "antesDepois",
+      "duracao": 90,
+      "nome": "AntesDepois [43]",
+      "uso": "Antes e depois (só convence com o mesmo lugar e ângulo)",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_E.mp4",
+          "inicio": 0.5
+        },
+        {
+          "arquivo": "clips/CLIPE_A.mp4",
+          "inicio": 1
+        }
+      ]
+    },
+    {
+      "tipo": "janela",
+      "duracao": 75,
+      "nome": "TrocaJanela [92]",
+      "uso": "Troca: a próxima cena nasce numa janela",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_D.mp4",
+          "inicio": 2
+        },
+        {
+          "arquivo": "clips/CLIPE_F.mp4",
+          "inicio": 0.5
+        }
+      ]
+    },
+    {
+      "tipo": "giro",
+      "duracao": 60,
+      "nome": "TrocaGiro [93]",
+      "uso": "Troca rápida, com energia",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_C.mp4",
+          "inicio": 0.5
+        },
+        {
+          "arquivo": "clips/CLIPE_E.mp4",
+          "inicio": 2
+        }
+      ]
+    },
+    {
+      "tipo": "faixa",
+      "duracao": 65,
+      "nome": "TrocaFaixa [90/37]",
+      "uso": "Troca discreta, algo passa na frente",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_B.mp4",
+          "inicio": 0.2
+        },
+        {
+          "arquivo": "clips/CLIPE_C.mp4",
+          "inicio": 1.5
+        }
+      ]
+    },
+    {
+      "tipo": "circuloTroca",
+      "duracao": 65,
+      "nome": "TrocaCirculo [16]",
+      "uso": "A próxima cena se abre num círculo",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_F.mp4",
+          "inicio": 1
+        },
+        {
+          "arquivo": "clips/CLIPE_E.mp4",
+          "inicio": 6
+        }
+      ]
+    },
+    {
+      "tipo": "rasgo",
+      "duracao": 70,
+      "nome": "TrocaRasgo [77]",
+      "uso": "A tela rasga e mostra a novidade",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_E.mp4",
+          "inicio": 3
+        },
+        {
+          "arquivo": "clips/CLIPE_A.mp4",
+          "inicio": 2
+        }
+      ]
+    },
+    {
+      "tipo": "adesivo",
+      "duracao": 75,
+      "nome": "TrocaAdesivo [81]",
+      "uso": "A cena descola e revela o resultado",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_B.mp4",
+          "inicio": 6
+        },
+        {
+          "arquivo": "clips/CLIPE_A.mp4",
+          "inicio": 0.2
+        }
+      ]
+    }
+  ]
+}

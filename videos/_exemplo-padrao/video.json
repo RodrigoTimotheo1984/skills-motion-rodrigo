@@ -1,0 +1,100 @@
+{
+  "titulo": "EXEMPLO da composição padrão (Padrao.tsx). Rode antes: node motor/ferramentas/clipes_de_teste.mjs --video _exemplo-padrao",
+  "tipo": "servicos",
+  "conceito": "Contagem dos serviços na abertura, um serviço por bloco, número de impacto e serviço com data.",
+  "transicao": "laminas",
+  "cenas": [
+    {
+      "tipo": "abertura",
+      "duracao": 110,
+      "corte": 48,
+      "linhas": [
+        {
+          "numero": 4,
+          "texto": "serviços"
+        },
+        {
+          "numero": 3,
+          "texto": "cidades",
+          "placa": true
+        }
+      ],
+      "chamada": "Oficina na estrada",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_A.mp4"
+        },
+        {
+          "arquivo": "clips/CLIPE_B.mp4",
+          "inicio": 2
+        }
+      ]
+    },
+    {
+      "tipo": "servico",
+      "duracao": 95,
+      "servico": "Revisão",
+      "locais": [
+        "Centro",
+        "Zona Norte"
+      ],
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_C.mp4",
+          "inicio": 0.5
+        }
+      ]
+    },
+    {
+      "tipo": "servico",
+      "duracao": 95,
+      "servico": "Troca de óleo",
+      "locais": [
+        "Bairro Alto"
+      ],
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_D.mp4",
+          "inicio": 1
+        }
+      ]
+    },
+    {
+      "tipo": "numero",
+      "duracao": 100,
+      "valor": 1500,
+      "sufixo": " km",
+      "casas": 0,
+      "legenda": "rodados no mês",
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_E.mp4"
+        }
+      ]
+    },
+    {
+      "tipo": "info",
+      "duracao": 140,
+      "titulo": "Anote aí",
+      "itens": [
+        {
+          "rotulo": "Quando",
+          "valor": "Todo sábado"
+        },
+        {
+          "rotulo": "Horário",
+          "valor": "Das 8h às 17h"
+        }
+      ],
+      "midia": [
+        {
+          "arquivo": "clips/CLIPE_F.mp4"
+        }
+      ]
+    },
+    {
+      "tipo": "fechamento",
+      "duracao": 95
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+node_modules/
+motor/bin/
+modelos/
+videos/*/midia/
+videos/*/saida/
+videos/*/trabalho/
+videos/*/entrada/
+videos/*/_entrada.tsx
+# vídeos reais de cliente não entram no repositório; só os exemplos que começam com "_"
+videos/[!_]*/
+.env
+*.log
+videos/registro.md

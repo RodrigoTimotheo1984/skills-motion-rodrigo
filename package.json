@@ -1,0 +1,20 @@
+{
+  "name": "skills-motion-rodrigo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motor de vídeo vertical 1080x1920 em Remotion + skill de motion designer sênior para agentes (Claude Code, Codex). Cada vídeo fica em videos/<pasta>/video.json.",
+  "scripts": {
+    "exemplo": "node motor/ferramentas/clipes_de_teste.mjs --video _exemplo-padrao && node motor/ferramentas/render.mjs --video _exemplo-padrao --previa",
+    "mostruario": "node motor/ferramentas/clipes_de_teste.mjs --video _mostruario-efeitos && node motor/ferramentas/render.mjs --video _mostruario-efeitos --previa"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.546",
+    "@remotion/google-fonts": "4.0.546",
+    "@remotion/layout-utils": "4.0.546",
+    "@types/react": "18.3.31",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.546",
+    "typescript": "7.0.2"
+  }
+}
