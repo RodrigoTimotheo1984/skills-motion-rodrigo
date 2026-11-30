@@ -1,0 +1,184 @@
+// PEÇAS PARA MOTION A PARTIR DE UMA ARTE (PSD + PNG). Saíram do vídeo de referência de qualidade (chocotone v6,
+// aprovado): veja skills/motion-designer-senior/referencias/motion-de-arte.md e o modelo em motor/modelo-arte/.
+// Tudo é parametrizado por cor e imagem: serve para qualquer cliente. Os assets ficam em <vídeo>/midia/arte/
+// (gerados por motor/ferramentas/preparar_arte.py) e entram com staticFile("arte/<arquivo>").
+import React from "react";
+import { AbsoluteFill, Easing, Img, interpolate, random, staticFile, useCurrentFrame } from "remotion";
+
+export const arte = (n: string) => staticFile(`arte/${n}`);
+
+// curvas da casa (oficio.md): entrada expo, troca inOut, saída rápida
+export const expo = Easing.bezier(0.16, 1, 0.3, 1);
+export const inOut = Easing.bezier(0.76, 0, 0.24, 1);
+export const suave = Easing.bezier(0.45, 0, 0.55, 1);
+export const sai = Easing.bezier(0.7, 0, 0.84, 0);
+
+// interpolação por chaves, com curva e sem passar dos limites
+export const k = (f: number, q: number[], v: number[], e: (t: number) => number = inOut) =>
+  interpolate(f, q, v, { easing: e, extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+export const t01 = (f: number, de: number, dur: number, e = expo) => k(f, [de, de + dur], [0, 1], e);
+
+// "#RRGGBB" -> "r,g,b"
+const rgb = (hex: string) => {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+};
+
+// ---------- luz ----------
+
+// faixa de luz que atravessa a figura, só onde há pixel (máscara da própria imagem). Use no produto e no logo.
+export const Varredura: React.FC<{ f: number; de: number; dur: number; mascara: string; forca?: number }> = ({ f, de, dur, mascara, forca = 0.42 }) => {
+  const p = k(f, [de, de + dur], [-0.35, 1.35], suave);
+  if (f < de || f > de + dur) return null;
+  return (
+    <div style={{ position: "absolute", inset: 0, mixBlendMode: "screen",
+      WebkitMaskImage: `url(${mascara})`, WebkitMaskSize: "100% 100%", maskImage: `url(${mascara})`, maskSize: "100% 100%",
+      background: `linear-gradient(110deg, rgba(255,230,180,0) ${p * 100 - 9}%, rgba(255,236,200,${forca}) ${p * 100}%, rgba(255,230,180,0) ${p * 100 + 9}%)` }} />
+  );
+};
+
+// estrela/ornamento da arte com halo (queda suave, sem disco) e raio anamórfico. É o "herói" de luz do vídeo.
+export const Estrela: React.FC<{ x: number; y: number; tam: number; giro: number; op: number; raio?: number; src?: string; cor?: string }> = ({
+  x, y, tam, giro, op, raio = 0, src = arte("estrela.png"), cor = "#F3D59B",
+}) => (
+  <div style={{ position: "absolute", left: x, top: y, width: 0, height: 0, opacity: op }}>
+    {raio > 0 ? (
+      <div style={{ position: "absolute", left: -900 * raio, top: -6, width: 1800 * raio, height: 12, borderRadius: 6,
+        background: `linear-gradient(90deg, rgba(${rgb(cor)},0), rgba(255,240,215,0.95) 50%, rgba(${rgb(cor)},0))`, filter: "blur(3px)", mixBlendMode: "screen" }} />
+    ) : null}
+    <div style={{ position: "absolute", left: -tam, top: -tam, width: tam * 2, height: tam * 2, borderRadius: "50%",
+      background: `radial-gradient(closest-side, rgba(255,235,195,0.75), rgba(${rgb(cor)},0.32) 28%, rgba(${rgb(cor)},0.1) 58%, rgba(${rgb(cor)},0.025) 82%, rgba(${rgb(cor)},0))`, mixBlendMode: "screen" }} />
+    <Img src={src} style={{ position: "absolute", left: -tam / 2, top: -tam / 2, width: tam, height: tam,
+      transform: `rotate(${giro}deg)`, filter: `drop-shadow(0 0 ${tam / 10}px ${cor}) brightness(1.5)` }} />
+  </div>
+);
+
+// clarão que toma a tela (estouro da abertura, passagens)
+export const Clarao: React.FC<{ op: number; x?: number; y?: number; cor?: string }> = ({ op, x = 50, y = 40, cor = "#FFB464" }) => (
+  <AbsoluteFill style={{ background: `radial-gradient(circle at ${x}% ${y}%, rgba(255,240,210,1), rgba(${rgb(cor)},0.6) 55%, rgba(${rgb(cor)},0.15))`, opacity: op, mixBlendMode: "screen", pointerEvents: "none" }} />
+);
+
+// pontos de luz que já existem na foto (pisca-pisca, velas, vitrine): acendem quando a estrela passa e ficam acesos
+export const PontosDeLuz: React.FC<{ f: number; pontos: number[][]; acende: (x: number, i: number) => number }> = ({ f, pontos, acende }) => (
+  <>
+    {pontos.map(([x, y], i) => {
+      const passa = acende(x, i);
+      const liga = t01(f, passa, 6, Easing.out(Easing.quad));
+      const flash = k(f, [passa, passa + 4, passa + 20], [0, 1, 0.25], Easing.out(Easing.quad));
+      const pisca = 0.75 + 0.25 * Math.sin(f / (5 + (i % 4)) + i * 1.7);
+      const r = 24 + flash * 46;
+      return <div key={i} style={{ position: "absolute", left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: "50%",
+        background: "radial-gradient(closest-side, rgba(255,240,190,0.95), rgba(255,200,110,0.35) 40%, rgba(255,180,80,0))", mixBlendMode: "screen",
+        opacity: liga * pisca * (0.9 + flash * 0.6) }} />;
+    })}
+  </>
+);
+
+// ---------- pós-processamento ----------
+
+// bokeh em 3 planos (0 atrás do produto, 1 entre produto e texto, 2 na frente, grande e desfocado)
+export const Bokeh: React.FC<{ plano: 0 | 1 | 2; quente?: string; frio?: string }> = ({ plano, quente = "#FFD696", frio = "#FFF6E1" }) => {
+  const f = useCurrentFrame();
+  const n = [26, 16, 7][plano], tam = [10, 26, 90][plano], desf = [1, 4, 16][plano], vel = [0.35, 0.8, 1.8][plano];
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {Array.from({ length: n }, (_, i) => {
+        const r = (c: string) => random(`b${plano}-${i}-${c}`);
+        const x = r("x") * 1080 + Math.sin((f + r("p") * 200) / (40 + r("q") * 40)) * 22;
+        const y = ((r("y") * 2300 - f * vel * (0.6 + r("v"))) % 2300 + 2300) % 2300 - 200;
+        const d = tam * (0.6 + r("d") * 0.9);
+        const brilho = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin((f + r("t") * 300) / (9 + r("u") * 14)));
+        const cor = rgb(r("c") > 0.3 ? quente : frio);
+        return <div key={i} style={{ position: "absolute", left: x, top: y, width: d, height: d, borderRadius: "50%",
+          background: `radial-gradient(circle, rgba(${cor},0.95), rgba(${cor},0) 70%)`,
+          opacity: brilho * [0.9, 0.55, 0.28][plano], filter: `blur(${desf}px)`, mixBlendMode: "screen" }} />;
+      })}
+    </AbsoluteFill>
+  );
+};
+
+// grão animado (muda a cada quadro), fino
+export const Grao: React.FC<{ forca?: number }> = ({ forca = 0.11 }) => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ mixBlendMode: "overlay", opacity: forca, pointerEvents: "none" }}>
+      <svg width="1080" height="1920">
+        <filter id="grao"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed={f % 24} stitchTiles="stitch" /></filter>
+        <rect width="1080" height="1920" filter="url(#grao)" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+export const Vinheta: React.FC<{ cor?: string; forca?: number }> = ({ cor = "#120206", forca = 0.62 }) => (
+  <AbsoluteFill style={{ background: `radial-gradient(ellipse 75% 62% at 50% 46%, rgba(0,0,0,0) 55%, rgba(${rgb(cor)},${forca}) 100%)`, pointerEvents: "none" }} />
+);
+
+// light leak quente: forte nos picos (abertura, passagens) e respirando de leve o resto do tempo
+export const LuzQuente: React.FC<{ picos: number[] }> = ({ picos }) => {
+  const f = useCurrentFrame();
+  const pico = Math.max(0.16, ...picos.map((p) => k(f, [p - 6, p + 6, p + 40], [0, 0.85, 0.15], Easing.out(Easing.quad))));
+  const x = 30 + Math.sin(f / 45) * 25;
+  return (
+    <AbsoluteFill style={{ mixBlendMode: "screen", pointerEvents: "none", opacity: pico,
+      background: `radial-gradient(ellipse 60% 40% at ${x}% 8%, rgba(255,150,60,0.75), rgba(255,90,30,0) 70%),
+                   radial-gradient(ellipse 45% 30% at ${100 - x}% 96%, rgba(255,190,110,0.45), rgba(255,120,40,0) 70%)` }} />
+  );
+};
+
+// ---------- tipografia (PNG das camadas de texto da arte, em 2x) ----------
+
+// glow contido: a mesma imagem desfocada por baixo, em tela. Forte demais vira halo rosa: fique entre 0.2 e 0.7.
+export const ComGlow: React.FC<{ src: string; w: number; h: number; forca?: number; cor?: string; style?: React.CSSProperties }> = ({
+  src, w, h, forca = 0.5, cor = "#F3D59B", style,
+}) => (
+  <div style={{ position: "relative", width: w, height: h, ...style }}>
+    <Img src={src} style={{ position: "absolute", inset: 0, width: w, height: h, filter: `blur(${14 * forca}px) drop-shadow(0 0 ${18 * forca}px ${cor})`, opacity: 0.32 * Math.min(1, forca), mixBlendMode: "screen" }} />
+    <Img src={src} style={{ position: "absolute", inset: 0, width: w, height: h, filter: `drop-shadow(0 0 ${6 * forca}px ${cor}aa)` }} />
+  </div>
+);
+
+// escreve da esquerda para a direita, com borda macia e brilho na ponta. A FOLGA existe porque a máscara cortava
+// o glow e desenhava uma caixa atrás do texto (defeito real do primeiro teste).
+const FOLGA = 60;
+export const Escreve: React.FC<{ p: number; w: number; h: number; children: React.ReactNode }> = ({ p, w, h, children }) => {
+  const borda = 140;
+  const pos = p * (w + borda + FOLGA) + FOLGA;
+  const m = p >= 1 ? "none" : `linear-gradient(90deg, #000 ${pos - borda}px, rgba(0,0,0,0) ${pos}px)`;
+  return (
+    <div style={{ position: "relative", width: w, height: h }}>
+      <div style={{ position: "absolute", left: -FOLGA, top: -FOLGA, padding: FOLGA, WebkitMaskImage: m, maskImage: m }}>{children}</div>
+      {p > 0 && p < 0.92 ? (
+        <div style={{ position: "absolute", left: pos - FOLGA - borda * 0.6 - 60, opacity: 1 - k(p, [0.75, 0.92], [0, 1], Easing.linear), top: h * 0.1, width: 120, height: h * 0.8, borderRadius: "50%",
+          background: "radial-gradient(closest-side, rgba(255,240,200,0.9), rgba(255,200,120,0))", mixBlendMode: "screen", filter: "blur(6px)" }} />
+      ) : null}
+    </div>
+  );
+};
+
+// sobe de dentro de uma janela de borda macia, tirando o desfoque (entrada padrão de texto)
+export const Sobe: React.FC<{ t: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ t, children, style }) => (
+  <div style={style}>
+    <div style={{ padding: 40, margin: -40, ...(t >= 1 ? {} : { WebkitMaskImage: "linear-gradient(180deg, #000 0, #000 calc(100% - 40px), rgba(0,0,0,0) 100%)", maskImage: "linear-gradient(180deg, #000 0, #000 calc(100% - 40px), rgba(0,0,0,0) 100%)" }) }}>
+      <div style={{ transform: `translateY(${(1 - t) * 130}%)`, filter: `blur(${(1 - t) * 8}px)`, opacity: Math.min(1, t * 1.6) }}>{children}</div>
+    </div>
+  </div>
+);
+
+// brilhos pequenos piscando em volta de um texto (use os ornamentos da própria arte como imagens)
+export const Brilhos: React.FC<{ de: number; ate: number; pontos: [number, number, number][]; imagens?: string[] }> = ({
+  de, ate, pontos, imagens = [arte("estrela.png")],
+}) => {
+  const f = useCurrentFrame();
+  return (
+    <>
+      {pontos.map(([x, y, tam], i) => {
+        const nasce = t01(f, de + i * 5, 14);
+        const morre = 1 - t01(f, ate - 10, 10, sai);
+        const pisca = 0.55 + 0.45 * Math.sin((f + i * 23) / 7);
+        return <Img key={i} src={imagens[i % imagens.length]} style={{ position: "absolute", left: x - tam / 2, top: y - tam / 2, width: tam, height: tam,
+          opacity: nasce * morre * pisca, transform: `scale(${0.4 + 0.6 * nasce}) rotate(${(f - de) * (i % 2 ? 0.6 : -0.6)}deg)`, mixBlendMode: "screen" }} />;
+      })}
+    </>
+  );
+};

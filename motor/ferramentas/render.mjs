@@ -75,7 +75,7 @@ console.log(`cortes nos quadros: ${inicios.slice(1).join(", ")}`);
 avisos.forEach((m) => console.log("AVISO: " + m));
 if (erros.length) sair("video.json com problemas:\n- " + erros.join("\n- "));
 if (a.conferir) process.exit(0);
-if (!a.previa && (!a.nome || a.nome === true)) sair("Informe --nome para o render final, ou use --previa.");
+if (!a.previa && !a.quadros && (!a.nome || a.nome === true)) sair("Informe --nome para o render final, ou use --previa ou --quadros.");
 
 // ---- entrada do Remotion para este vídeo ----
 const proprio = fs.existsSync(path.join(video, "Cenas.tsx"));
@@ -134,6 +134,27 @@ const remotion = (arquivo, extras) =>
   rodar(process.execPath, [cli, "render", path.join(video, "_entrada.tsx"), "Reels", arquivo, "--codec=h264", "--log=error",
     `--public-dir=${midia}`, `--gl=${GL}`, `--hardware-acceleration=${HW}`,
     ...(CHROME ? [`--browser-executable=${CHROME}`] : []), ...extras], { cwd: RAIZ, stdio: "inherit" });
+
+// --quadros 30,175,250,470: storyboard parado (só esses quadros, em tamanho real) para o agente de aprovação,
+// antes de gastar render. Saída em <vídeo>/trabalho/storyboard/qNNN.png e storyboard.jpg (lado a lado).
+if (a.quadros) {
+  const lista = String(a.quadros).split(",").map((q) => parseInt(q, 10)).filter((q) => Number.isInteger(q) && q >= 0);
+  if (!lista.length) sair("--quadros precisa de números de quadro separados por vírgula (30 qps): --quadros 30,175,250,470");
+  const pasta = path.join(video, "trabalho", "storyboard");
+  fs.mkdirSync(pasta, { recursive: true });
+  const arquivos = lista.map((q) => {
+    const arq = path.join(pasta, `q${String(q).padStart(3, "0")}.png`);
+    rodar(process.execPath, [cli, "still", path.join(video, "_entrada.tsx"), "Reels", arq, `--frame=${q}`, "--log=error",
+      `--public-dir=${midia}`, `--gl=${GL}`, ...(CHROME ? [`--browser-executable=${CHROME}`] : [])], { cwd: RAIZ, stdio: "inherit" });
+    return arq;
+  });
+  const sb = path.join(pasta, "storyboard.jpg");
+  rodar(ffmpeg, ["-v", "error", "-y", ...arquivos.flatMap((f) => ["-i", f]), "-filter_complex",
+    arquivos.map((_, i) => `[${i}:v]scale=540:-2[v${i}]`).join(";") + ";" + arquivos.map((_, i) => `[v${i}]`).join("") + `hstack=inputs=${arquivos.length}`,
+    "-frames:v", "1", "-q:v", "3", sb]);
+  console.log(`storyboard: ${arquivos.length} quadros em ${pasta}\nlado a lado: ${sb}`);
+  process.exit(0);
+}
 
 let final, folha;
 if (a.previa) {

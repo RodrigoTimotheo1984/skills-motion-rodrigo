@@ -25,7 +25,7 @@ $SUDO apt-get install -y --no-install-recommends ffmpeg ghostscript python3-pip 
 npm install
 
 # importador de material (psd, ai, pdf, heic, docx, link do Drive...) e scripts Python do motor
-PIP_PKGS="pillow numpy pymupdf psd-tools pillow-heif gdown yt-dlp"
+PIP_PKGS="pillow numpy opencv-python-headless pymupdf psd-tools pillow-heif gdown yt-dlp"
 python3 -m pip install -q $PIP_PKGS || python3 -m pip install -q --break-system-packages $PIP_PKGS
 # Navegador do Remotion. Em rede filtrada remotion.media costuma estar bloqueado; nesse caso o render.mjs usa o
 # Chrome que já vier na máquina (Playwright em /opt/pw-browsers ou ~/.cache/ms-playwright). Não para o setup.

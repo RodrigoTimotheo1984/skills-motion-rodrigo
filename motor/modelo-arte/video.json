@@ -1,0 +1,14 @@
+{
+  "titulo": "TROQUE: assunto do vídeo (18 s, sem áudio)",
+  "tipo": "aviso",
+  "conceito": "TROQUE: uma frase com a ideia, tirada da arte.",
+  "tema": { "destaque": "#E8C48A", "noite": "#22040A" },
+  "transicao": "corte",
+  "marcaFixa": false,
+  "cenas": [
+    { "tipo": "abertura", "duracao": 66, "linhas": [], "midia": [] },
+    { "tipo": "legenda", "duracao": 84, "titulo": "descida até o produto", "midia": [] },
+    { "tipo": "info", "duracao": 170, "titulo": "lista no vidro", "itens": [], "midia": [] },
+    { "tipo": "fechamento", "duracao": 220 }
+  ]
+}
