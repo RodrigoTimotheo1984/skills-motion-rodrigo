@@ -45,7 +45,7 @@ Quando a pessoa pedir **modo direto**, escolha a direção, registre as suposiç
 
 ## Pedir referências
 
-Logo no começo, junto com as perguntas do que falta, peça:
+Na proposta da etapa 2, se não vieram referências, peça (sem travar o trabalho: a proposta já segue com a sua direção):
 
 - **1 a 3 vídeos de referência** de que a pessoa gosta (link, arquivo ou print). Pergunte o que ela gosta em cada um: o ritmo, a tipografia, a cor, a transição, o humor.
 - **O que ela não quer** (um vídeo que achou feio ou "com cara de template").
@@ -69,21 +69,40 @@ Diga em poucas linhas:
 - **Nível de tema:** padrão da marca (veio só texto), inspirado na arte (veio card ou layout: tire dela as cores e a hierarquia) ou motion a partir da arte (veio PSD, card ou layout: a arte é a referência e a fonte dos assets; o vídeo é uma criação nova com eles, nunca a peça estática animada; veja a regra 3).
 - **O que falta** para fazer.
 
-### 2. Perguntar só o que falta
+### 2. Ler o anúncio e propor (primeira parada)
 
-Se o áudio estiver indefinido, pergunte: locução e trilha, só trilha ou sem áudio. Peça referências se não vieram. Fora isso, só o dado essencial que o material não traz.
+Não peça briefing antes: **leia o material e mande uma proposta pronta**. Quem pede corrige o que não quiser; muitas vezes a pessoa nem sabe o que quer até ver uma proposta. Tudo numa mensagem só, nesta ordem:
 
-### 3. Roteiro e conceito: primeira parada
+**a) Para que serve o anúncio.** Se não estiver claro, a primeira linha da mensagem é a pergunta: *"Este anúncio é o conteúdo do vídeo (faço um motion com o produto, os textos e a marca dele) ou é só referência de estilo (para outro assunto)?"*. Responda à proposta supondo o mais provável e diga qual foi a suposição.
 
-Entregue numa mensagem só e espere o OK:
+**b) Leitura da peça** (4 a 6 linhas). Não descreva o layout: diga o que ela comunica.
+- **O que vende.** Nem sempre é o produto: pode ser a ação (encomendar, se inscrever, visitar, aproveitar o prazo). O maior elemento da peça costuma dizer.
+- **Para quem**, **quando** (data, época, prazo) e **onde a ação acontece** (balcão da loja, link, WhatsApp, evento).
+- **Argumento:** variedade, preço, prazo, novidade, tradição.
+- **Hierarquia:** a ordem de importância dos textos.
 
-1. **Texto** da locução ou dos textos de tela. Para locução, cerca de 45 palavras em 25 segundos. Uma condição que muda o sentido (prazo, preço "à vista", quem tem direito) entra também na fala, quando houver locução.
-2. **Conceito** numa frase e **de onde ele veio** (qual referência, qual detalhe do material).
-3. **Trilha:** se ainda precisar escolher, mostre duas ou três candidatas de clima diferente, cada uma com um trecho de até 20 s para ouvir ou um link que abra a prévia. Se o briefing já definiu a faixa, um som de teste ou silêncio, siga essa escolha.
-4. **Tabela de cenas:** o que aparece, o texto na tela, a imagem pretendida, o efeito (se houver).
-5. **Imagens:** de onde vão sair. Se faltar imagem para alguma cena, diga aqui.
+**c) Objetivo em uma frase.** Ex.: "fazer quem assiste escolher um sabor e lembrar de encomendar no balcão da loja". Tudo no roteiro serve a ele, e **a ação final ganha tempo de leitura** (0,4 s por palavra + 1 s), não sobra.
 
-Antes do OK, use trechos de trilhas existentes para a escolha. Deixe a geração de áudio e o garimpo pesado para depois.
+**d) Conceito** numa frase e de onde ele saiu do material.
+
+**e) Roteiro de planos**, com uma tabela de tempo, função (vontade, escolha, prova, ação), plano, texto e efeito. Regras:
+- **Teste do card:** congele qualquer quadro; se parecer a peça original, o roteiro está errado. Monte composições novas com os assets: produto recortado grande e outro pequeno atrás, um item por vez, closes, a mesa se montando, câmera explorando.
+- **Escolha os efeitos olhando o catálogo** (`efeitos/LEIA-ME.md`) e diga quais usa e por que os outros não servem. Se nenhum servir, pesquise (veja `externos/LEIA-ME.md` e referências de motion) e proponha um efeito novo.
+- **Pós-processamento** com motivo: glow, partículas, luz, profundidade, grão (veja `referencias/oficio.md`).
+
+**f) Material: o que limita e o que dá para melhorar.** Meça o tamanho do produto no material (em px) e compare com o zoom que o roteiro pede: acima de ~2x, borra. Ofereça caminhos, do melhor para o pior:
+1. Pedir a foto original do ensaio em resolução cheia, ou o logo em vetor.
+2. **Se o agente gera imagem** (o Codex gera; o Claude Code não): ampliar ou refazer o close do produto, **montar uma comparação lado a lado com o original** e mostrar dizendo o que ficou fiel e o que mudou. Só usar com OK. O produto precisa continuar sendo o mesmo (forma, cobertura, selo, cor); imagem gerada nunca inventa produto, pessoa ou lugar.
+3. Ampliação local por IA, se o ambiente tiver, com a mesma comparação.
+4. Trabalhar no limite (zoom de até ~2x) e dizer o que isso custa ao roteiro.
+
+**g) Perguntas que mudam o vídeo**, com opções, no máximo três: o que o material não diz e que o roteiro precisa (qual produto é qual sabor, prazo, preço), o áudio (locução e trilha, só trilha, sem áudio) e a trilha, se houver (duas ou três candidatas com trecho de até 20 s).
+
+Fecho da mensagem: *"Se quiser outro caminho, me diga o que quer em poucas palavras; se estiver bom, eu sigo."* Sem resposta, ou em **modo direto**, siga a proposta e registre as suposições.
+
+### 3. Texto final e trilha
+
+Com a proposta aprovada, feche o texto (locução e textos de tela) e a trilha. Para locução, cerca de 45 palavras em 25 segundos. Uma condição que muda o sentido (prazo, preço "à vista", quem tem direito) entra também na fala. Use trechos de trilhas existentes para a escolha; deixe a geração de áudio e o garimpo pesado para depois.
 
 ### 4. Imagens
 
@@ -114,7 +133,7 @@ Confira com `node motor/ferramentas/render.mjs --video <pasta> --conferir` e ren
 
 ### 7. Prévia: segunda parada
 
-Antes de mostrar, abra `videos/<pasta>/saida/_previa_folha.jpg` e extraia quadros dos momentos críticos (`ffmpeg -ss <s> -i videos/<pasta>/saida/_previa.mp4 -frames:v 1 videos/<pasta>/saida/quadro.jpg`). Passe a lista de [`referencias/avaliar-qualidade.md`](referencias/avaliar-qualidade.md) inteira. Dê nota de 0 a 10 em cada critério. Abaixo de 8 em qualquer um, corrija e renderize de novo. Mande a prévia, a folha e o que conferiu, e espere o OK. Na nuvem, indique os arquivos em `entregas/<pasta>/` e descreva os quadros e tempos em texto.
+Antes de mostrar, abra `videos/<pasta>/saida/_previa_folha.jpg` e extraia quadros dos momentos críticos (`ffmpeg -ss <s> -i videos/<pasta>/saida/_previa.mp4 -frames:v 1 videos/<pasta>/saida/quadro.jpg`). Passe a lista de [`referencias/avaliar-qualidade.md`](referencias/avaliar-qualidade.md) inteira. Dê nota de 0 a 10 em cada critério. Abaixo de 8 em qualquer um, corrija e renderize de novo. Antes de mostrar, refaça o **teste do card** na folha: se algum quadro parecer a peça original, volte ao roteiro. Mande a prévia, a folha e o que conferiu, e espere o OK. Na nuvem, indique os arquivos em `entregas/<pasta>/` e descreva os quadros e tempos em texto.
 
 Se houver fala e o Whisper estiver disponível, rode `python motor/ferramentas/conferir_fala.py --video <pasta> --final saida/_previa.mp4`. Confira as ocorrências do relatório. Se faltar o modelo e o download estiver fora do escopo, informe o limite da revisão.
 
