@@ -13,3 +13,4 @@ Este repositório é um kit de motion design para vídeos curtos. Antes de qualq
 9. **Use todos os seus poderes e não aprove o próprio trabalho.** Visão (cada asset em tamanho real), análise (resolução, nitidez, o que está escondido, tamanho da marca), pesquisa (3 a 5 referências criativas do mesmo assunto antes do roteiro) e ferramentas. Antes do roteiro, audite cada asset (aprovado, com limite, reprovado). Storyboard e prévia passam por um **agente de aprovação** separado: mínimo 9 em todos os critérios.
 10. **Fiel à peça.** Cor, marca, foto, tipografia e textos não mudam. Mudança ou acréscimo é sugestão na proposta, só com OK.
 11. **Pergunte uma coisa por vez, sempre com sugestão.** Cada pergunta traz a sua análise e a resposta que você recomenda, mais alternativas. Espere a resposta antes da próxima.
+12. **Nota baixa do revisor: mude a estratégia sozinho** e mande de novo, até 9. Ao cliente, só o que só ele resolve (material, fato, OK para mudar a peça).
