@@ -14,6 +14,9 @@ Uso (da raiz do repositório):
       --gerada trabalho/chocotone_close_4x.png --saida trabalho/comparacao.jpg
   --recorte x,y,largura,altura  região da original que a gerada deveria reproduzir (sem ele: a original inteira)
   --minimo 90                   similaridade mínima em %
+  --mascara visivel.png         branco = parte VISÍVEL na original. Só ela conta: o que está escondido na original
+                                (atrás de outro produto, fora do quadro) pode ser diferente, porque não existe.
+                                Sem máscara, um recorte com transparência usa o próprio alfa como área visível.
 
 Sai com código 0 se aprovada, 3 se reprovada. A folha de saída mostra original, gerada e o mapa do que mudou
 (vermelho = diferente): mostre essa folha para a pessoa antes de usar.
@@ -62,6 +65,7 @@ def main():
     ap.add_argument("--recorte", help="x,y,largura,altura na original")
     ap.add_argument("--minimo", type=float, default=90)
     ap.add_argument("--saida", default="comparacao.jpg")
+    ap.add_argument("--mascara", help="PNG/JPG, branco = visível na original (mesmo tamanho da original ou do recorte)")
     a = ap.parse_args()
 
     orig = Image.open(a.original).convert("RGBA")
@@ -73,6 +77,16 @@ def main():
     o = np.asarray(Image.alpha_composite(fundo, orig).convert("RGB"), dtype=np.float64)
     ger = Image.open(a.gerada).convert("RGBA")
     W, H = orig.size
+    if a.mascara:
+        mk = Image.open(a.mascara).convert("L")
+        if a.recorte and mk.size != (W, H):
+            mk = mk.crop((x, y, x + w, y + h))
+        vis = np.asarray(mk.resize((W, H)), dtype=np.float64) > 127
+    else:
+        alfa = np.asarray(orig.getchannel("A"), dtype=np.float64)
+        vis = alfa > 127 if (alfa < 250).any() else np.ones((H, W), bool)
+    if vis.sum() < 100:
+        sys.exit("ERRO: área visível vazia (confira a máscara ou o alfa da original)")
 
     melhor = None
     for esc in (0.96, 0.98, 1.0, 1.02, 1.04):  # alinhamento: pequena busca de escala e deslocamento
@@ -91,13 +105,13 @@ def main():
                 if gg.shape[:2] != o.shape[:2]:
                     continue
                 m = ssim_mapa(cinza(o), cinza(gg))
-                v = float(m.mean())
+                v = float(m[vis].mean())
                 if melhor is None or v > melhor[0]:
                     melhor = (v, gg, m)
     if melhor is None:
         sys.exit("ERRO: não deu para alinhar as duas imagens")
     sim, g, mapa = melhor
-    de = float(np.linalg.norm(lab(o) - lab(g), axis=-1).mean())
+    de = float(np.linalg.norm(lab(o) - lab(g), axis=-1)[vis].mean())
     sim_pct = max(0.0, sim) * 100
     ok = sim_pct >= a.minimo and de <= 10
 
@@ -106,7 +120,7 @@ def main():
     def caixa(arr):
         im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
         return im.resize((max(1, round(im.width * alt / im.height)), alt), Image.LANCZOS)
-    dif = np.clip((1 - mapa) * 2, 0, 1)
+    dif = np.clip((1 - mapa) * 2, 0, 1) * vis  # o escondido não conta e não fica vermelho
     calor = np.stack([dif * 255, (1 - dif) * 60, (1 - dif) * 60], -1) * 0.6 + o * 0.4
     pain = [caixa(o), caixa(g), caixa(calor)]
     folha = Image.new("RGB", (sum(p.width for p in pain) + 40, alt + 70), (28, 28, 28))
@@ -124,6 +138,7 @@ def main():
     d.text((10, alt + 42), f"similaridade {sim_pct:.1f}% (mínimo {a.minimo:.0f}%)   cor ΔE {de:.1f}   "
            + ("APROVADA: mostre à pessoa e peça o OK" if ok else "REPROVADA: não use"), fill=cor, font=fonte)
     folha.save(a.saida, quality=90)
+    print(f"área comparada (visível na original): {vis.mean() * 100:.0f}%")
     print(f"similaridade: {sim_pct:.1f}%  (mínimo {a.minimo:.0f}%)")
     print(f"cor (ΔE médio): {de:.1f}  (até 6 imperceptível; acima de 10 reprova)")
     print(("APROVADA" if ok else "REPROVADA") + f". Comparação: {a.saida}")
