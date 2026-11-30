@@ -40,27 +40,29 @@ node motor/ferramentas/render.mjs --video _exemplo-conceito --previa
 
 Instalação completa, com placa de vídeo, Python e as skills: [`skills/motion-designer-senior/referencias/instalacao.md`](skills/motion-designer-senior/referencias/instalacao.md).
 
-## Rodar no Codex na web (sem instalar nada no computador)
+## Rodar na nuvem (sem instalar nada no computador)
 
-O Codex na web (https://chatgpt.com/codex) roda o agente num computador na nuvem, com este repositório. O vídeo sai lá e volta para você num pull request do GitHub.
+O agente roda num computador na nuvem, com este repositório, e **devolve o vídeo na própria conversa**. Vídeo não vai para o GitHub (`entregas/` é ignorada pelo git).
 
-**Uma vez só, para preparar o ambiente:**
+### Claude Code na web (recomendado)
 
-1. Em https://chatgpt.com/codex, conecte o GitHub e libere o acesso ao repositório (o seu fork ou cópia deste).
-2. Escolha **Work in > Cloud** e crie um ambiente com acesso ao repositório.
-3. No script de instalação, use `bash codex/setup.sh`. Ele instala ffmpeg, as bibliotecas que o Chrome do Remotion precisa, as dependências do motor e o Chrome headless.
-4. Nas configurações de rede do ambiente, libere `fonts.googleapis.com` e `fonts.gstatic.com` para o agente. Se for mandar material por link, libere também os domínios do arquivo e do download (por exemplo `drive.google.com` e `drive.usercontent.google.com`).
+1. Em https://claude.ai/code, conecte o GitHub e escolha este repositório (ou a sua cópia).
+2. No ambiente da nuvem, libere a rede para `fonts.googleapis.com`, `fonts.gstatic.com` e, se mandar material por link, `drive.google.com` e `drive.usercontent.google.com`.
+3. Abra uma sessão, cole o [prompt de produção](codex/PROMPT.md) com o briefing e o link do material. Na primeira vez, o agente roda `bash codex/setup.sh` sozinho.
+4. O vídeo volta na conversa: anexado ou numa página privada (Artifact) com o player. A versão web tem até ~12 MB; o arquivo cheio fica em `entregas/` na máquina da nuvem, se você pedir outro formato.
 
-**A cada vídeo**, abra uma tarefa com esse ambiente e cole o [prompt de produção](codex/PROMPT.md) com o briefing preenchido. Ele inclui uma variante de modo direto.
+### Codex na web
 
-Depois de aprovar o roteiro e a prévia, o agente renderiza o final com `--entregar`. O MP4 e a folha de quadros ficam em `entregas/<vídeo>/`. Use a opção de criar pull request do Codex, abra o PR no GitHub e baixe o `.mp4`.
+1. Em https://chatgpt.com/codex, conecte o GitHub e crie um ambiente para o repositório.
+2. Script de instalação: `bash codex/setup.sh`. Rede: os mesmos domínios do passo 2 acima.
+3. Cole o [prompt de produção](codex/PROMPT.md).
+
+Limite: a conversa do Codex na web mostra texto e imagens, mas não devolve arquivo de vídeo. Lá você vê a folha de quadros; para receber o MP4 sem passar pelo git, prefira o Claude Code na web.
 
 Cuidados:
 
-- **Sem placa de vídeo na nuvem:** o render é por software (`swangle`). O tempo depende das cenas e dos recursos do ambiente.
-- **Repositório público expõe tudo o que entra nele.** Para trabalho de cliente, crie uma cópia **privada** (botão **Use this template** ou um repositório privado novo com estes arquivos) e use essa no Codex.
-- **Material grande:** o Codex web aceita imagens anexadas na conversa. Vídeo bruto vai por link público (com o domínio liberado no passo 4) ou num commit da cópia privada.
-- **O pull request:** depois de baixar, você pode fechá-lo sem juntar, para o repositório não guardar vídeos.
+- **Sem placa de vídeo na nuvem:** o render é por software (`swangle`), mais lento.
+- **Material de cliente:** mande por link (Drive "qualquer pessoa com o link") em vez de commitar. Nada do cliente deve entrar no repositório.
 
 ## O que tem aqui
 

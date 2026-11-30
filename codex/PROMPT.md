@@ -22,9 +22,9 @@ Referências (1 a 3, o que aproveitar e o que evitar):
 
 4. Monte em videos/AAAA-MM-DD_assunto/ e rode node motor/ferramentas/render.mjs --video PASTA --conferir. Gere a prévia com node motor/ferramentas/render.mjs --video PASTA --previa. Na nuvem, acrescente --entregar. Abra a folha, confira quadros nas entradas, nos cortes e no fecho, e aplique avaliar-qualidade.md. Dê nota a cada critério. Corrija e renderize de novo se algum ficar abaixo de 8. Registre o que não conseguiu verificar e o motivo.
 
-5. Segunda parada. Mostre a prévia e a folha e aguarde o OK. Na nuvem, indique os arquivos em entregas/PASTA/ e descreva em texto o que a folha mostra, com tempos aproximados e o que precisa de aprovação. Se a interface não abrir a prévia, diga como obter os arquivos pelo pull request em um repositório apropriado para o material.
+5. Segunda parada. Mostre a prévia e a folha e aguarde o OK. Na nuvem, devolva a prévia na própria conversa (o _web.mp4 e a folha de entregas/PASTA/, como anexo ou numa página de Artifact com player) e descreva em texto o que a folha mostra, com tempos aproximados e o que precisa de aprovação. Se a conversa não aceitar arquivo, mostre a folha e diga isso.
 
-6. Com a prévia aprovada, rode node motor/ferramentas/render.mjs --video PASTA --nome AAAA-MM-DD_assunto_v1 --entregar. Confira o MP4 final e a folha. Informe caminhos, duração, cenas, fontes do material, textos para revisão e limites da conferência. Na nuvem, deixe o MP4 final e a folha em entregas/PASTA/ para o pull request e remova dessa pasta as cópias da prévia criadas durante a tarefa. Use a opção de criar pull request do Codex. Em repositório público, só inclua uma entrega de cliente com autorização para expor o conteúdo. O material bruto e os temporários ficam em videos/.
+6. Com a prévia aprovada, rode node motor/ferramentas/render.mjs --video PASTA --nome AAAA-MM-DD_assunto_v1 --entregar. Confira o MP4 final e a folha. Informe caminhos, duração, cenas, fontes do material, textos para revisão e limites da conferência. Na nuvem, devolva o _web.mp4 final e a folha na própria conversa (anexo ou Artifact). Nunca commite vídeo, folha nem material do cliente: entregas/ e videos/ são ignoradas pelo git.
 ```
 
 ## Modo direto

@@ -118,7 +118,7 @@ Se houver fala e o Whisper estiver disponível, rode `python motor/ferramentas/c
 
 ### 8. Final
 
-`node motor/ferramentas/render.mjs --video <pasta> --nome AAAA-MM-DD_assunto_v1` (sobe o número a cada revisão). Na nuvem, acrescente `--entregar` para copiar o MP4 e a folha para `entregas/<pasta>/`. Ao preparar o pull request, remova dali as cópias da prévia e confira os arquivos incluídos. Abra a folha final e confirme a duração e o áudio. Se houver fala, repita a conferência com o final. Entregue o arquivo e escreva:
+`node motor/ferramentas/render.mjs --video <pasta> --nome AAAA-MM-DD_assunto_v1` (sobe o número a cada revisão). Na nuvem, acrescente `--entregar`: ele copia o MP4, uma versão web de até ~12 MB e a folha para `entregas/<pasta>/` (ignorada pelo git). Devolva o `_web.mp4` e a folha na própria conversa (anexo ou página de Artifact com `<video controls>`); nunca por commit. Abra a folha final e confirme a duração e o áudio. Se houver fala, repita a conferência com o final. Entregue o arquivo e escreva:
 
 1. O que foi feito, em três linhas.
 2. A tabela de cenas: imagem usada, de onde veio, duração.
