@@ -250,7 +250,7 @@ def vetor_dentro(dados, nivel=0):
     return None
 
 
-def imp_psd(arq, saida, nota):
+def imp_psd(arq, saida, nota, nivel=0):
     try:
         from psd_tools import PSDImage
     except ImportError:
@@ -323,7 +323,28 @@ def imp_psd(arq, saida, nota):
                     alta = f"vetores/{png4.name}"
             except Exception:
                 alta = None
+        objeto = None
+        if not vetor and camada.kind == "smartobject" and nivel < 2:
+            # objeto inteligente com um PSD/PSB dentro (mockup de apresentação com a peça achatada, foto com ajustes):
+            # importa o de dentro na resolução cheia, com as camadas dele, em objetos/<nome>/
+            try:
+                dados_so = camada.smart_object.data
+                if dados_so[:4] == b"8BPS":
+                    import io
+                    interno = PSDImage.open(io.BytesIO(dados_so))
+                    if min(interno.width, interno.height) >= 300:
+                        (base / "objetos").mkdir(exist_ok=True)
+                        arq_obj = base / "objetos" / f"{i:02d}_{slug(camada.name)}.psb"
+                        arq_obj.write_bytes(dados_so)
+                        sub = {"saidas": [], "info": None, "problema": None}
+                        imp_psd(arq_obj, base / "objetos", sub, nivel + 1)
+                        arq_obj.unlink(missing_ok=True)
+                        objeto = f"objetos/{slug(arq_obj)}"
+                        nota.setdefault("objetos", []).append(f"{camada.name}: {interno.width}x{interno.height} -> {objeto}")
+            except Exception:
+                objeto = None
         camadas.append({"arquivo": nome, "nome": camada.name, "tipo": "vetor" if vetor else camada.kind, "alta": alta,
+                        **({"objeto": objeto} if objeto else {}),
                         "x": camada.left, "y": camada.top, "largura": camada.width, "altura": camada.height,
                         "opacidade": round(camada.opacity / 255, 3), "texto": texto,
                         **({"fontes": fontes} if camada.kind == "type" and fontes else {})})
@@ -331,6 +352,8 @@ def imp_psd(arq, saida, nota):
                                                   ensure_ascii=False, indent=2), encoding="utf-8")
     nota["saidas"].append(base / "camadas.json")
     nota["info"] = f"{psd.width}x{psd.height}, {len(camadas)} camadas visíveis exportadas (de baixo para cima, com x/y)"
+    if nota.get("objetos"):
+        nota["info"] += "; objetos inteligentes com PSD dentro, importados em resolução cheia: " + "; ".join(nota["objetos"])
     if not camadas:
         falta(nota, "o PSD abriu, mas nenhuma camada pôde ser separada (só a imagem inteira). Pode estar achatado, "
                     "com camadas ocultas ou com objetos que o psd-tools não desenha")

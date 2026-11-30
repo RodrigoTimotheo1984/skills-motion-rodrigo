@@ -127,6 +127,13 @@ Confira o final com a lista abaixo e devolva na conversa o `_web.mp4` e a folha 
 
 Com filmagem, locução ou trilha, veja [`referencias/filmagem-e-audio.md`](referencias/filmagem-e-audio.md). Para outros tipos de vídeo (lista de serviços, aviso, número), veja [`referencias/tipos-e-formato.md`](referencias/tipos-e-formato.md) e a composição padrão.
 
+## Casos que o teste com outra arte mostrou
+
+- **PSD de apresentação (mockup):** a agência às vezes manda o PSD da apresentação, com a peça dentro de um objeto inteligente. O `importar.py` importa o de dentro em `objetos/` e o `preparar_arte.py` escolhe a peça mais vertical (a lista de peças sai no terminal; use `--peca` para outra). O mockup (fundo cinza, assinatura da agência) não entra no vídeo.
+- **Arte achatada (sem camadas):** o `preparar_arte.py` avisa e usa a imagem inteira como cenário. Primeira pergunta ao cliente, com sugestão: o PSD em camadas (título em texto ou vetor, produto recortado, logo em vetor). Sem ele, recorte só o que for **idêntico** à arte (título por cor, placa), confira em tamanho real sobre xadrez e preto, e acrescente cada recorte ao `arte.json` como camada. Combine com o cliente que Imagem e Marca ficam com teto de ~8.
+- **Peça sem lista, chamada ou logo:** deixe os campos vazios no CONFIG; a cena some. Redistribua o tempo e diga isso na proposta.
+- **Sem a ferramenta de subagente:** o revisor separado é obrigatório. Se o ambiente não tiver Agent/Task, peça a alguém da equipe para rodar a revisão numa sessão com a ferramenta (mandando os quadros e a régua), ou faça uma revisão em passada separada e entregue as notas como **autoavaliação**, dizendo isso ao cliente. Nunca apresente autoavaliação como aprovação do revisor.
+
 ## Agente de aprovação
 
 Quem cria se apaixona pela ideia e perdoa defeito. Por isso:

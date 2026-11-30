@@ -63,13 +63,17 @@ def main():
         candidatos.append((nome, cj, d, W, H))
     if not candidatos:
         sys.exit("ERRO: nenhum PSD importado. Rode antes: python motor/ferramentas/importar.py --video <pasta> <link ou arquivos>")
+    print("peças encontradas: " + ", ".join(f"{c[0]} ({c[3]}x{c[4]})" for c in candidatos))
     if a.peca:
         escolha = [c for c in candidatos if c[0].lower() == a.peca.lower()]
         if not escolha:
             sys.exit(f"ERRO: peça {a.peca} não encontrada. Peças: {', '.join(c[0] for c in candidatos)}")
         nome, cj, d, W, H = escolha[0]
     else:
+        # a mais vertical (Reels). Mockup de apresentação horizontal perde para a peça que está dentro dele (objetos/)
         nome, cj, d, W, H = max(candidatos, key=lambda c: c[4] / c[3])
+        if H < W:
+            print("AVISO: nenhuma peça vertical; o modelo é 1080x1920. Use --peca para escolher e veja a skill (arte horizontal).")
     pasta = cj.parent
     print(f"peça: {nome} ({W}x{H}), camadas de {pasta.name}")
     camadas = d["camadas"]
@@ -87,11 +91,13 @@ def main():
             im = Image.open(pasta / c["arquivo"]).convert("RGBA")
             if np.asarray(im)[..., 3].mean() > 240:
                 foto = c
-    # produto: raster com transparência, ocupando de 5% a 85% da peça; o maior
+    # produto: raster com transparência, ocupando de 5% a 85% da peça; o maior. Sombra, brilho e ajuste não contam.
     melhores = []
     for c in camadas:
-        if c["tipo"] in ("pixel", "smartobject") and c is not foto:
+        if c["tipo"] in ("pixel", "smartobject") and c is not foto and not re.search(r"sombra|shadow|brilho|glow|luz|light|ajuste", c["nome"], re.I):
             im = Image.open(pasta / c["arquivo"]).convert("RGBA")
+            if np.asarray(im)[..., 3].max() < 250:
+                continue  # camada toda semitransparente: efeito, não produto
             al = np.asarray(im)[..., 3] > 20
             cobre = al.sum() / area
             if 0.05 <= cobre <= 0.85 and al.mean() < 0.95:
@@ -104,7 +110,10 @@ def main():
         if im.size != (c["largura"], c["altura"]):  # a PNG da camada está na escala do PSD
             im = im.resize((c["largura"], c["altura"]), Image.LANCZOS)
         tela = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        tela.paste(im, (c["x"], c["y"]), im)
+        # alpha_composite só aceita posição positiva: corta a parte que sangra para fora da peça
+        x, y = c["x"], c["y"]
+        im = im.crop((max(0, -x), max(0, -y), im.width, im.height))
+        tela.alpha_composite(im, (max(0, x), max(0, y)))  # paste(im, pos, im) aplicava a transparência duas vezes
         return tela
 
     if foto:
@@ -115,6 +124,8 @@ def main():
         p_img = coloca(produto, Image.open(pasta / produto["arquivo"]).convert("RGBA"))
         p_img.save(arte / "produto.png")
         ys, xs = np.where(np.asarray(p_img)[..., 3] > 20)
+        if not len(xs):
+            sys.exit(f"ERRO: a camada {produto['nome']} parecia o produto, mas fica fora da peça. Confira a folha do importador.")
         manifesto.append({"papel": "produto", "arquivo": "produto.png", "x": 0, "y": 0, "largura": W, "altura": H,
                           "caixa_do_produto": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())], "camada": produto["arquivo"]})
         if foto:
@@ -137,6 +148,8 @@ def main():
     else:
         # sem foto/produto separados: a base visual inteira é o cenário (anime com câmera e luz; não recorte à força)
         base = imp / Path(d.get("base", "")).name if d.get("base") else None
+        if not (base and base.exists()) and (pasta / "_inteiro.png").exists():
+            base = pasta / "_inteiro.png"  # PSD achatado (ou objeto inteligente sem camadas): a imagem inteira
         if base and base.exists():
             Image.open(base).convert("RGB").save(arte / "foto.jpg", quality=93)
             manifesto.append({"papel": "foto", "arquivo": "foto.jpg", "x": 0, "y": 0, "largura": W, "altura": H, "nota": "base visual inteira (sem camada de foto separada)"})
@@ -196,6 +209,11 @@ def main():
         shutil.copy(arte / estrela["arquivo"], arte / "estrela.png")
         estrela["tambem_como"] = "estrela.png"
 
+    if not camadas:
+        print("AVISO: arte achatada (sem camadas): não há textos, logo nem produto separados. Veja na skill \"Arte achatada\": "
+              "peça o PSD em camadas ou recorte só o que for idêntico à arte e audite em tamanho real.")
+    if not manifesto:
+        sys.exit("ERRO: nada para preparar nesta peça. Confira trabalho/inventario.jpg e escolha outra com --peca.")
     (arte / "arte.json").write_text(json.dumps({"peca": nome, "largura": W, "altura": H, "base": d.get("base"), "camadas": manifesto},
                                                ensure_ascii=False, indent=1), encoding="utf-8")
 

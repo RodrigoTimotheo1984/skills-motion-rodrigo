@@ -47,7 +47,8 @@ dados.cenas.forEach((c, i) => {
   else t += c.duracao;
   if (c.midia != null && !Array.isArray(c.midia)) erros.push(`${onde}: midia precisa ser uma lista`);
   else (c.midia ?? []).forEach((m) => existe(m?.arquivo, onde));
-  if (c.tipo !== "fechamento" && !(c.midia ?? []).length) avisos.push(`${onde}: sem imagem; vai usar fundo da marca`);
+  if (c.tipo !== "fechamento" && !(c.midia ?? []).length && !fs.existsSync(path.join(video, "Cenas.tsx")))
+    avisos.push(`${onde}: sem imagem; vai usar fundo da marca`); // com Cenas.tsx, as imagens vêm de lá
   if (c.tipo === "servico" && (c.locais ?? []).length > 3) avisos.push(`${onde}: mais de 3 locais pode sair da área segura`);
   if (c.tipo === "info" && (c.itens ?? []).length > 3) avisos.push(`${onde}: mais de 3 itens pode sair da área segura`);
 });
@@ -150,7 +151,8 @@ if (a.quadros) {
   });
   const sb = path.join(pasta, "storyboard.jpg");
   rodar(ffmpeg, ["-v", "error", "-y", ...arquivos.flatMap((f) => ["-i", f]), "-filter_complex",
-    arquivos.map((_, i) => `[${i}:v]scale=540:-2[v${i}]`).join(";") + ";" + arquivos.map((_, i) => `[v${i}]`).join("") + `hstack=inputs=${arquivos.length}`,
+    arquivos.length === 1 ? "[0:v]scale=540:-2" // hstack precisa de 2 entradas ou mais
+      : arquivos.map((_, i) => `[${i}:v]scale=540:-2[v${i}]`).join(";") + ";" + arquivos.map((_, i) => `[v${i}]`).join("") + `hstack=inputs=${arquivos.length}`,
     "-frames:v", "1", "-q:v", "3", sb]);
   console.log(`storyboard: ${arquivos.length} quadros em ${pasta}\nlado a lado: ${sb}`);
   process.exit(0);

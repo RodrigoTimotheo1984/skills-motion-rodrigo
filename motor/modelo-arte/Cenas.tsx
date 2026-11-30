@@ -35,6 +35,8 @@ const CONFIG = {
   chamada: ["TROQUE_chamada@2x.png"], // barras e linhas da chamada, no arranjo da arte
   logo: "TROQUE_logo.png",
   aviso: "", // texto legal pequeno ("imagens meramente ilustrativas"), se houver
+  // chamada [] e logo "" valem quando a peça não tem: a parte some. Recorte feito à mão (arte achatada) entra no
+  // midia/arte/arte.json como uma camada a mais: { "papel": "texto", "arquivo": "...", "x", "y", "largura", "altura" }
   brilhos: ["estrela.png"], // ornamentos pequenos da arte que piscam em volta dos textos
 };
 // =======================================================================================================
@@ -231,9 +233,11 @@ const Passagem: React.FC = () => {
 const Fecho: React.FC = () => {
   const f = useCurrentFrame();
   if (f < PASSA + 4) return null;
-  const g = grupo(CONFIG.chamada, 944, 1.15);
-  const L = 540 - g.w / 2, T = 300;
-  const lg = cam(CONFIG.logo), LW = Math.min(560, lg.largura * 1.6), LH = (LW * lg.altura) / lg.largura;
+  // a peça pode não ter chamada ou logo separados: as partes vazias somem e a estrela pousa no centro
+  const g = CONFIG.chamada.length ? grupo(CONFIG.chamada, 944, 1.15) : null;
+  const L = g ? 540 - g.w / 2 : 0, T = 300;
+  const lg = CONFIG.logo ? cam(CONFIG.logo) : { largura: 1, altura: 0 } as C;
+  const LW = CONFIG.logo ? Math.min(560, lg.largura * 1.6) : 0, LH = CONFIG.logo ? (LW * lg.altura) / lg.largura : 0;
   const logo = spring({ frame: f - (PASSA + 42), fps: 30, config: { damping: 15 } });
   const [A, B] = ESTRELA_FECHO;
   const LX = 540 - LW / 2, LY = 1372;
@@ -244,7 +248,7 @@ const Fecho: React.FC = () => {
   const flashLogo = k(f, [POUSA, POUSA + 6, POUSA + 24], [0, 0.5, 0], Easing.out(Easing.quad));
   return (
     <AbsoluteFill>
-      {CONFIG.chamada.map((a, i) => {
+      {g && CONFIG.chamada.map((a, i) => {
         const p = g.pos(cam(a)), t = t01(f, PASSA + 12 + i * 5, 16);
         return ehForma(a)
           ? <Img key={a} src={arte(a)} style={{ position: "absolute", left: L + p.left, top: T + p.top, width: p.width, height: p.height, transform: `scaleX(${t})`, transformOrigin: "0 50%", boxShadow: "0 8px 30px rgba(0,0,0,0.35)" }} />
@@ -253,10 +257,12 @@ const Fecho: React.FC = () => {
       <Brilhos de={PASSA + 30} ate={540} imagens={CONFIG.brilhos.map(arte)} pontos={[[110, 240, 100], [985, 470, 120], [70, 560, 70], [1000, 250, 60]]} />
       <AbsoluteFill style={{ background: `radial-gradient(circle at ${(x / 1080) * 100}% ${(y / 1920) * 100}%, rgba(255,236,190,0.9), rgba(255,190,110,0.35) 30%, rgba(255,150,60,0) 60%)`, opacity: Math.max(flashMesa, flashLogo), mixBlendMode: "screen" }} />
       <Estrela x={x} y={y} tam={tam} giro={f * 5} cor={LUZ} op={k(f, [A, A + 4, POUSA + 20, POUSA + 32], [0, 1, 1, 0], Easing.linear)} raio={k(f, [A, A + 10, B + 10, POUSA - 10, POUSA, POUSA + 20], [0.4, 1.3, 1.0, 0.4, 1.2, 0], Easing.linear)} />
-      <div style={{ position: "absolute", left: LX, top: LY, width: LW, height: LH, opacity: Math.min(1, logo * 1.5), transform: `translateY(${(1 - logo) * 60}px) scale(${0.85 + 0.15 * logo})` }}>
-        <ComGlow src={arte(CONFIG.logo)} w={LW} h={LH} forca={0.45} cor="#FFFFFF" />
-        <div style={{ position: "absolute", inset: 0 }}><Varredura f={f} de={POUSA + 2} dur={30} mascara={arte(CONFIG.logo)} /></div>
-      </div>
+      {CONFIG.logo ? (
+        <div style={{ position: "absolute", left: LX, top: LY, width: LW, height: LH, opacity: Math.min(1, logo * 1.5), transform: `translateY(${(1 - logo) * 60}px) scale(${0.85 + 0.15 * logo})` }}>
+          <ComGlow src={arte(CONFIG.logo)} w={LW} h={LH} forca={0.45} cor="#FFFFFF" />
+          <div style={{ position: "absolute", inset: 0 }}><Varredura f={f} de={POUSA + 2} dur={30} mascara={arte(CONFIG.logo)} /></div>
+        </div>
+      ) : null}
       {CONFIG.aviso ? (() => { const av = cam(CONFIG.aviso), aw = Math.min(900, av.largura * 1.2); return <Img src={arte(CONFIG.aviso)} style={{ position: "absolute", left: 540 - aw / 2, top: LY + LH + 40, width: aw, height: (aw * av.altura) / av.largura, opacity: t01(f, PASSA + 60, 20) * 0.9 }} />; })() : null}
     </AbsoluteFill>
   );
