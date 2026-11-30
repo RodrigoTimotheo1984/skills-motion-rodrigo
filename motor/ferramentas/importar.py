@@ -656,6 +656,8 @@ def _achar_regiao(comp, W, H, img):
 
 def casar_bases(notas, video):
     midia = video / "midia"
+    for n in notas:  # recalcula a cada importação
+        n.pop("base", None)
     psds = [n for n in notas if n["tipo"] == "psd" and n.get("pasta") and (Path(n["pasta"]) / "camadas.json").exists()]
     if not psds:
         return
@@ -685,13 +687,13 @@ def casar_bases(notas, video):
             rel = png.relative_to(midia).as_posix()
             if igual:  # mesma peça já tem base (o PNG vem antes do PDF)
                 igual.setdefault("tambem", []).append(rel)
-                n["info"] = (n.get("info") or "") + f"; confere com a peça {igual['nome']} do {psd['nome']}"
+                n["base"] = f"confere com a peça {igual['nome']} do {psd['nome']}"
                 continue
             nome = slug(png.stem if n["tipo"] != "pdf" else n["nome"])
             pc = {"nome": nome, "base": rel, "x": x, "y": y, "largura": round(reg[2]), "altura": round(reg[3]),
                   "escala": round(esc, 4), "diferenca": round(dif, 1), "tela": [img.width, img.height]}
             pecas.append(pc)
-            n["info"] = (n.get("info") or "") + f"; **base visual** da peça {nome} do {psd['nome']} (camadas em `" + \
+            n["base"] = f"**base visual** da peça {nome} do {psd['nome']} (camadas em `" + \
                 (pasta / f"camadas_{nome}.json").relative_to(midia).as_posix() + "`)"
         if not pecas:
             continue
@@ -733,7 +735,7 @@ def casar_bases(notas, video):
         if soltos:
             textos.append("--- fora das peças ---\n" + "\n\n".join(soltos))
         psd["texto"] = "\n\n".join(textos)
-        psd["info"] = (psd.get("info") or "") + "; peças: " + ", ".join(
+        psd["base"] = "peças: " + ", ".join(
             f"{pc['nome']} = x {pc['x']}..{pc['x'] + pc['largura']}, y {pc['y']}..{pc['y'] + pc['altura']}" for pc in pecas)
         if avisos:
             psd["aviso"] = "; ".join(avisos)
@@ -864,7 +866,7 @@ def main():
         if n.get("saida_bytes"):
             tam += f" → {mb(n['saida_bytes'])} extraídos"
         tam += " (original apagado)" if n.get("original_apagado") else " (original em entrada/)" if n["tipo"] in FICA_ORIGINAL else ""
-        linhas.append(f"| {i} | {n['nome']} | {n['tipo']} | {tam} | {n.get('info') or ''}{'<br>⚠ ' + n['aviso'] if n.get('aviso') else ''}{'<br>' + n['uso'] if n.get('uso') else ''} | {sai} | {n.get('problema') or ''} |")
+        linhas.append(f"| {i} | {n['nome']} | {n['tipo']} | {tam} | {n.get('info') or ''}{'<br>' + n['base'] if n.get('base') else ''}{'<br>⚠ ' + n['aviso'] if n.get('aviso') else ''}{'<br>' + n['uso'] if n.get('uso') else ''} | {sai} | {n.get('problema') or ''} |")
     textos = [(n["nome"], n["texto"]) for n in notas if n.get("texto")]
     if textos:
         linhas += ["", "## Textos encontrados", "", "Use estes textos como fonte. Nunca invente nome, número ou data que não esteja aqui."]
