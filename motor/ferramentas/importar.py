@@ -25,7 +25,7 @@ Formatos:
   compactado  zip (7z e rar precisam de py7zr / rarfile)          -> descompacta e importa o conteúdo
   sem leitura indd cdr fig sketch aep prproj xd afdesign          -> listado; peça um PDF ou PNG exportado (cdr: tenta a miniatura)
 
-Links: Google Drive (arquivo ou pasta pública, via gdown), Dropbox (?dl=1), YouTube/Instagram/Vimeo (yt-dlp), link direto.
+Links: Google Drive (arquivo ou pasta pública: gdown lista, drive.usercontent.google.com baixa), Dropbox (?dl=1), YouTube/Instagram/Vimeo (yt-dlp), link direto.
 
 Uso (da raiz do repositório):
   python motor/ferramentas/importar.py --video 2026-01-15_assunto "https://drive.google.com/drive/folders/..."
@@ -35,7 +35,7 @@ Uso (da raiz do repositório):
 Dependências: pip install pillow pymupdf psd-tools pillow-heif gdown   (opcionais: rawpy py7zr rarfile yt-dlp)
 Precisa de ffmpeg/ffprobe (motor/bin ou PATH).
 """
-import argparse, json, os, re, shutil, subprocess, sys, urllib.parse, urllib.request, zipfile
+import argparse, json, os, re, shutil, subprocess, sys, urllib.error, urllib.parse, urllib.request, zipfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -114,7 +114,19 @@ def baixar(url, entrada):
     if "drive.google.com" in host or "docs.google.com" in host:
         import gdown
         if "/folders/" in url:
-            gdown.download_folder(url, output=str(entrada), quiet=False)
+            # gdown só LISTA a pasta: o download dele passa por doc-XX-XX-docs.googleusercontent.com, nome que muda a
+            # cada arquivo e costuma estar bloqueado em rede filtrada. Cada arquivo baixa pelo drive.usercontent.google.com.
+            try:
+                lista = gdown.download_folder(url, output=str(entrada) + os.sep, quiet=True, skip_download=True)
+            except Exception as e:
+                rede_drive(url, e)
+            if not lista:
+                sys.exit(f"ERRO: a pasta {url} está vazia ou não é pública ('qualquer pessoa com o link').")
+            for item in lista:
+                baixar_drive(item.id, entrada / item.path)
+        elif re.search(r"/file/d/([\w-]+)|[?&]id=([\w-]+)", url):
+            m = re.search(r"/file/d/([\w-]+)|[?&]id=([\w-]+)", url)
+            baixar_drive(m.group(1) or m.group(2), entrada)
         elif "docs.google.com" in host and re.search(r"/(document|presentation|spreadsheets)/d/", url):
             tipo = re.search(r"/(document|presentation|spreadsheets)/d/([\w-]+)", url)
             fmt = {"document": "docx", "presentation": "pptx", "spreadsheets": "xlsx"}[tipo.group(1)]
@@ -137,6 +149,37 @@ def baixar(url, entrada):
         sys.exit(f"ERRO: nada foi baixado de {url}. O link é público ('qualquer pessoa com o link')? "
                  "Na nuvem, o domínio está liberado na internet do agente?")
     print(f"baixados {len(novos)} arquivo(s) de {url}")
+
+
+DRIVE_HOSTS = "drive.google.com, drive.usercontent.google.com"
+
+
+def rede_drive(url, e):
+    sys.exit(f"ERRO: não deu para acessar o Google Drive ({type(e).__name__}: {str(e)[-300:]}).\n"
+             f"Confira se o link é público ('qualquer pessoa com o link'). Na nuvem, libere na rede do ambiente: {DRIVE_HOSTS}.")
+
+
+def baixar_drive(id_, destino):
+    """Baixa um arquivo do Drive por drive.usercontent.google.com (confirm=t pula o aviso de 'arquivo grande demais
+    para verificar vírus'). destino: caminho do arquivo, ou uma pasta (o nome vem do cabeçalho)."""
+    url = f"https://drive.usercontent.google.com/download?id={id_}&export=download&confirm=t"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            if "text/html" in r.headers.get("Content-Type", ""):
+                sys.exit(f"ERRO: o Drive devolveu uma página em vez do arquivo {id_}: ele não é público ou passou da cota de downloads.")
+            if destino.is_dir():
+                m = re.search(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)", r.headers.get("Content-Disposition", ""))
+                destino = destino / (urllib.parse.unquote(m.group(1)) if m else id_)
+            destino.parent.mkdir(parents=True, exist_ok=True)
+            total = int(r.headers.get("Content-Length") or 0)
+            print(f"baixando {destino.name}" + (f" ({total / 1048576:.1f} MB)" if total else ""), flush=True)
+            with open(destino, "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+    except (urllib.error.URLError, OSError) as e:
+        rede_drive(url, e)
+    if total and destino.stat().st_size != total:
+        sys.exit(f"ERRO: {destino.name} veio incompleto ({destino.stat().st_size} de {total} bytes). Rode de novo.")
 
 
 def direto(url, entrada):
