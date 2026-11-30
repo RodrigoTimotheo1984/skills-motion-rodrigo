@@ -49,14 +49,15 @@ Siga [`referencias/instalacao.md`](referencias/instalacao.md) (na nuvem, `bash c
 4. **Use todos os seus poderes.** Olhe cada asset em tamanho real, meça (resolução, nitidez, o que está escondido, tamanho da marca), pesquise, use as ferramentas. Não espere o cliente apontar o que você podia ver.
 5. **Emoção vem de movimento e escala.** O que fez a referência funcionar: a estrela da arte grande estourando, o título se escrevendo, a câmera descendo até o produto, o produto subindo no quadro, um mergulho rápido, luz que acende a cena no fecho, câmera que nunca para. Corrigir defeito tirando movimento piora o vídeo.
 6. **O produto não perde pedaço.** Num grupo de produtos encostados, o recorte é do grupo inteiro (o "produto" do PSD). Produto parcialmente escondido nunca aparece sozinho. Close até ~2x da resolução da foto.
-7. **Leitura:** 0,4 s por palavra + 1 s. A chamada (a ação) é a que mais precisa de tempo: na referência, 6,5 s.
-8. **Pergunte uma coisa por vez, com sugestão.** Cada pergunta traz a sua análise, a resposta que você recomenda e duas ou três alternativas. Nunca peça para o cliente cortar, converter ou mover arquivo: é trabalho seu.
-9. **Você não aprova o próprio trabalho.** Storyboard e prévia passam pelo agente de aprovação (abaixo): mínimo 9 em todos os critérios, impacto incluído, e comparado com a melhor versão anterior.
-10. **Nota baixa: mude sozinho** e mande de novo a um revisor novo. Ao cliente vai só o que só ele resolve (material, fato, OK para mudar a peça).
-11. **Editável que não abre: pare e avise** (arquivo, motivo, o que mandar: PSD com "Maximizar compatibilidade", PDF ou SVG). Nunca troque por PNG achatado sem OK. O `importar.py` sai com código 2 nesse caso.
-12. **Avise antes de gastar** créditos (voz, música ou imagem por IA).
+7. **Olhe e julgue a composição.** Posição e quebra de cada texto não saem de fórmula: observe o quadro e decida. Para cada texto importante (título, chamada, logo), gere duas ou três alternativas de posição e de quebra, compare na folha com guias (`storyboard_guias.jpg`) e escolha a que fica melhor no frame, dizendo por quê. O que costuma pesar: o texto bem assentado no espaço livre entre o vizinho e o limite seguro, com respiro equilibrado; linhas que seguem o sentido da frase; nada cortado pela interface do Reels (texto essencial entre 270 e 1500 px) nem pelo recorte 4:5 que o Instagram mostra no feed e na grade (y 285 a 1635). Os limites são fato; o resto é olho.
+8. **Leitura:** 0,4 s por palavra + 1 s. A chamada (a ação) é a que mais precisa de tempo: na referência, 6,5 s.
+9. **Pergunte uma coisa por vez, com sugestão.** Cada pergunta traz a sua análise, a resposta que você recomenda e duas ou três alternativas. Nunca peça para o cliente cortar, converter ou mover arquivo: é trabalho seu.
+10. **Você não aprova o próprio trabalho.** Storyboard e prévia passam pelo agente de aprovação (abaixo): mínimo 9 em todos os critérios, impacto incluído, e comparado com a melhor versão anterior.
+11. **Nota baixa: mude sozinho** e mande de novo a um revisor novo. Ao cliente vai só o que só ele resolve (material, fato, OK para mudar a peça).
+12. **Editável que não abre: pare e avise** (arquivo, motivo, o que mandar: PSD com "Maximizar compatibilidade", PDF ou SVG). Nunca troque por PNG achatado sem OK. O `importar.py` sai com código 2 nesse caso.
+13. **Avise antes de gastar** créditos (voz, música ou imagem por IA).
 
-**Modo direto:** quando pedirem, assuma as respostas recomendadas, registre as suposições e vá até o final, mantendo o revisor. A regra 11 vale também no modo direto.
+**Modo direto:** quando pedirem, assuma as respostas recomendadas, registre as suposições e vá até o final, mantendo o revisor. A regra 12 vale também no modo direto.
 
 ## Fluxo
 
@@ -105,7 +106,7 @@ Preencha **só o bloco CONFIG** do `Cenas.tsx` com os arquivos do `arte.json`: t
 node motor/ferramentas/render.mjs --video AAAA-MM-DD_assunto --quadros 40,140,250,470
 ```
 
-Os quadros saem em `trabalho/storyboard/` (tamanho real) e lado a lado em `storyboard.jpg`. Passe-os pelo **agente de aprovação** (abaixo). Só com 9 em tudo mande a proposta ao cliente ou siga para a prévia.
+Os quadros saem em `trabalho/storyboard/` (tamanho real), lado a lado em `storyboard.jpg` e com guias em `storyboard_guias.jpg` (vermelho: interface do Reels; azul: recorte 4:5 do feed; amarelo: margens). Antes do revisor, **julgue a composição** (regra 7): para a chamada e o título, renderize duas ou três alternativas mudando `CONFIG.ajustes` (posição, número de linhas, posição do logo), compare e fique com a melhor. Passe-os pelo **agente de aprovação** (abaixo). Só com 9 em tudo mande a proposta ao cliente ou siga para a prévia.
 
 ### 5. Prévia
 
@@ -154,7 +155,8 @@ Antes de mandar (e para quem da equipe recebe):
 - [ ] Produto inteiro em todos os quadros (nada cortado, sem pedaço faltando); nítido depois do mergulho.
 - [ ] Chamada legível por pelo menos 0,4 s por palavra + 1 s, grande no quadro (frase longa requebrada em mais linhas); logo inteiro e legível.
 - [ ] Mexeu em tamanho ou posição de um elemento? Meça o resto em tamanho real: o vizinho (produto, logo, juta) não pode encostar (folga ≥ 40 px).
-- [ ] Nada de texto acima de 270 px nem fora de 68 px das laterais (o aviso legal pequeno pode ficar embaixo).
+- [ ] Nada de texto acima de 270 px nem fora de 68 px das laterais (o aviso legal pequeno pode ficar embaixo), e nada essencial cortado no recorte 4:5 do feed (y 285 a 1635).
+- [ ] Posição e quebra de cada texto foram escolhidas olhando alternativas, não por número fixo.
 - [ ] Movimento até o último quadro (nada parado mais de ~2 s).
 - [ ] Notas do revisor: 9 em tudo (ou o teto combinado), e "melhor ou igual" à melhor versão anterior.
 

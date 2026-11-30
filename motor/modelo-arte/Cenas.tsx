@@ -38,6 +38,8 @@ const CONFIG = {
   // chamada [] e logo "" valem quando a peça não tem: a parte some. Recorte feito à mão (arte achatada) entra no
   // midia/arte/arte.json como uma camada a mais: { "papel": "texto", "arquivo": "...", "x", "y", "largura", "altura" }
   brilhos: ["estrela.png"], // ornamentos pequenos da arte que piscam em volta dos textos
+  // ajustes para JULGAR alternativas no storyboard (render.mjs --quadros, olhe storyboard_guias.jpg): null = automático
+  ajustes: { chamadaY: null as number | null, chamadaAltura: 270, chamadaLinhas: null as number | null, logoY: null as number | null },
 };
 // =======================================================================================================
 
@@ -243,13 +245,13 @@ const Fecho: React.FC = () => {
   const corBarra = CONFIG.chamada.map(cam).find((c) => c.papel === "forma")?.cor ?? null;
   const pequena = g ? Math.max(...textos.map((c) => c.altura)) * g.e < 80 : false;
   const requebra = pequena && palavrasCham.length === textos.reduce((n, c) => n + ((c as any).texto ?? "").split(/\s+/).filter(Boolean).length, 0) && palavrasCham.length > 1;
-  const L = g ? 540 - g.w / 2 : 0, T = 300;
+  const L = g ? 540 - g.w / 2 : 0, T = CONFIG.ajustes.chamadaY ?? 300;
   const lg = CONFIG.logo ? cam(CONFIG.logo) : { largura: 1, altura: 0 } as C;
   const LW = CONFIG.logo ? Math.min(470, lg.largura * 1.6) : 0, LH = CONFIG.logo ? (LW * lg.altura) / lg.largura : 0;
   const logo = spring({ frame: f - (PASSA + 42), fps: 30, config: { damping: 15 } });
   const [A, B] = ESTRELA_FECHO;
   // logo sobre o chão, longe do produto: confira no storyboard a folga (≥ 40 px) até o produto e o que estiver embaixo dele
-  const LX = 540 - LW / 2, LY = 1440;
+  const LX = 540 - LW / 2, LY = CONFIG.ajustes.logoY ?? 1440;
   const x = k(f, [A, B, B + 8, POUSA - 20, POUSA], [-60, 930, 960, 930, LX + LW * 0.1], suave);
   const y = k(f, [A, B, B + 8, POUSA - 20, POUSA], [880, 960, 940, 980, LY + LH * 0.5], suave);
   const tam = k(f, [A, A + 10, B, B + 14, POUSA - 20, POUSA, POUSA + 12, POUSA + 30], [120, 460, 420, 200, 180, 300, 360, 0], Easing.linear);
@@ -257,7 +259,8 @@ const Fecho: React.FC = () => {
   const flashLogo = k(f, [POUSA, POUSA + 6, POUSA + 24], [0, 0.5, 0], Easing.out(Easing.quad));
   return (
     <AbsoluteFill>
-      {requebra ? <FraseQuebrada f={f} de={PASSA + 12} palavras={palavrasCham} x={80} y={280} maxW={920} maxH={300} barra={corBarra} glow={LUZ} /> : null}
+      {requebra ? <FraseQuebrada f={f} de={PASSA + 12} palavras={palavrasCham} x={80} y={CONFIG.ajustes.chamadaY ?? 300} maxW={920}
+        maxH={CONFIG.ajustes.chamadaAltura} barra={corBarra} glow={LUZ} linhas={CONFIG.ajustes.chamadaLinhas ?? undefined} /> : null}
       {g && !requebra && CONFIG.chamada.map((a, i) => {
         const p = g.pos(cam(a)), t = t01(f, PASSA + 12 + i * 5, 16);
         return ehForma(a)

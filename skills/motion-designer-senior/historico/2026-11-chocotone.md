@@ -13,7 +13,8 @@ Os originais da skill antes da reorganização estão em `originais-2026-11-30/`
 | v3 (storyboard) | 15 s | Close lento no grupo recortado; mesa inteira parada; texto sobre a parede | Revisor: card desmontado, 5,3 de média | Descartada |
 | v4 (storyboard) | 15 s | Tipografia e luz em destaque; mesa desfocada sob os textos | Revisor: abre sem produto, desfoque esconde o produto | Descartada |
 | v5 | 18 s | Dois planos (foto + todos os produtos como um recorte só, 5 px de paralaxe); arranjo da arte fiel; caixa de vidro da arte; luzinhas; estrela guia; tempos de leitura | Revisor aprovou com 9. Cliente: "cada hora pior", sem emoção | Descartada como direção; ficaram as correções |
-| **v7** | 18 s | v6 + chamada requebrada em 3 linhas grandes (pedido do cliente: "pequena e comprida para Story") | Revisor: melhor que a v6 em leitura e impacto. Três rodadas só para o fecho: a mesa mais baixa levou o logo para cima da juta e encostando no chocolate; o push final fazia a franja tocar o logo; minha conferência em miniatura não pegou, a medida do revisor pegou | **Referência atual** |
+| **v8** | 18 s | v7 com a chamada reposicionada olhando 3 alternativas sobre as guias (pergunta do cliente: "dá para centralizar entre a imagem e o teto?") | Revisor: melhor que a v7 em composição (a v7 cortava 2 px no recorte 4:5 do feed), igual em leitura; Leitura 9, Marca 9 | **Referência atual** |
+| **v7** | 18 s | v6 + chamada requebrada em 3 linhas grandes (pedido do cliente: "pequena e comprida para Story") | Revisor: melhor que a v6 em leitura e impacto. Três rodadas só para o fecho: a mesa mais baixa levou o logo para cima da juta e encostando no chocolate; o push final fazia a franja tocar o logo; minha conferência em miniatura não pegou, a medida do revisor pegou | Base da v8 |
 | **v6** | 18 s | v1 + estrela que escreve o título + mergulho + estrela em escala de herói no fecho, acendendo as luzinhas e pousando no logo + câmera sempre andando + correções da v5 | Revisor (comparando com a v1): **melhor em impacto**, 9 em tudo (Imagem e Gancho 8, teto da foto). Cliente: **aprovada** | **Referência de qualidade** |
 
 ## O que ficou (está no fluxo principal)
@@ -27,6 +28,7 @@ Os originais da skill antes da reorganização estão em `originais-2026-11-30/`
 
 - O gatilho de tipografia (v7): frase pequena e comprida é requebrada em mais linhas e aumentada, com as palavras da arte.
 - Conferir o vizinho com medida em tamanho real quando um elemento muda de tamanho ou lugar (v7).
+- Posição e quebra julgadas olhando alternativas sobre as guias, com o recorte 4:5 do feed como limite (v8).
 
 ## O que foi descartado (e por quê)
 

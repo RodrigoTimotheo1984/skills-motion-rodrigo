@@ -47,6 +47,10 @@ Pós-processamento durante todo o vídeo: bokeh em 3 planos (atrás do produto, 
 - **Cor da luz:** meça na arte. Dourado para Natal; troque para outro tema (por exemplo, branco frio ou a cor da marca).
 - **Peça horizontal ou quadrada:** o modelo é vertical 1080x1920. Use a peça vertical do PSD; se só houver Feed, a câmera tem menos espaço para descer e o mergulho fica mais curto.
 
+## Posição: olhar e julgar
+
+A chamada da v8 foi escolhida entre três alternativas renderizadas sobre as guias (`storyboard_guias.jpg`): A colada no limite (cortava 2 px no recorte 4:5 do feed), B centrada no vão entre o recorte e o produto (23 px em cima, 27 px embaixo, 3 linhas no ritmo da frase) e C em 4 linhas (coluna estreita, última linha encostando no produto). Ficou a B. Não há posição certa por fórmula: há limites (interface do Reels, recorte 4:5, margens) e o olho decide dentro deles. No modelo, `CONFIG.ajustes` serve para gerar as alternativas.
+
 ## Gatilho de tipografia: frase pequena e comprida
 
 Não é regra fixa de linhas: quando uma frase fica pequena e comprida no quadro, requebre em mais linhas até ela ler grande e equilibrada no frame. O `preparar_arte.py` corta cada linha da arte em palavras (`palavras` no `arte.json`, mesmo em itálico), e `FraseQuebrada` (em `motor/src/arte.tsx`) testa de 1 a 6 linhas, divide por igual, evita terminar linha em palavra de ligação ("nos", "de", "o") e fica com o maior corpo que cabe. O modelo usa isso sozinho na chamada quando, no arranjo da arte, a linha ficaria com menos de ~80 px. Vale para qualquer frase longa: título, lista, aviso. Depois de aumentar, meça os vizinhos: no chocotone, a chamada maior empurrou a mesa e o logo encostou no produto.
