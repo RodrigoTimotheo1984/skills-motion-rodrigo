@@ -263,10 +263,17 @@ def imp_psd(arq, saida, nota):
         texto = None
         if camada.kind == "type":
             try:
-                texto = camada.text
+                # o Photoshop separa linhas com \r; sem trocar, "Trufado Branco\rBlack" vira "Trufado BrancoBlack"
+                texto = camada.text.replace("\r\n", "\n").replace("\r", "\n").replace("\x03", "\n")
             except Exception:
                 pass
-        camadas.append({"arquivo": nome, "nome": camada.name, "tipo": camada.kind,
+        vetor = None
+        if camada.kind == "smartobject":
+            try:
+                vetor = camada.smart_object.filetype in ("pdf", "ai", "svg", "eps") or "vetor" in camada.name.lower()
+            except Exception:
+                vetor = "vetor" in camada.name.lower()
+        camadas.append({"arquivo": nome, "nome": camada.name, "tipo": "vetor" if vetor else camada.kind,
                         "x": camada.left, "y": camada.top, "largura": camada.width, "altura": camada.height,
                         "opacidade": round(camada.opacity / 255, 3), "texto": texto})
     (base / "camadas.json").write_text(json.dumps({"largura": psd.width, "altura": psd.height, "camadas": camadas},
@@ -278,7 +285,9 @@ def imp_psd(arq, saida, nota):
                     "com camadas ocultas ou com objetos que o psd-tools não desenha")
     textos = [c["texto"] for c in camadas if c["texto"]]
     if textos:
-        nota["texto"] = "\n".join(textos)
+        nota["texto"] = "\n\n".join(textos)
+    nota["camadas"] = camadas
+    nota["psd_tamanho"] = (psd.width, psd.height)
 
 
 def imp_pdf(arq, saida, nota, rotulo="página"):
@@ -320,6 +329,8 @@ def imp_pdf(arq, saida, nota, rotulo="página"):
     nota["info"] = f"{len(doc)} {rotulo}(s)" + (f", {imgs} imagens embutidas em imagens/" if imgs else "") + (nota.get("info") or "")
     if textos:
         nota["texto"] = "\n".join(textos)
+    elif arq.suffix.lower() in (".pdf", ".ai"):
+        nota["aviso"] = "sem texto selecionável (texto em curvas ou imagem): leia os textos olhando a página"
 
 
 def imp_ai(arq, saida, nota):
@@ -564,8 +575,13 @@ def miniatura(nota):
         return None
 
 
+def curto(t, n):
+    # corta no meio para o começo e a extensão aparecerem: "ENCOMENDA CHOC…ARASUPERSTR.pdf"
+    return t if len(t) <= n else t[: n // 2 - 1] + "…" + t[-(n - n // 2):]
+
+
 def folha(notas, destino):
-    cel, cols = 300, 6
+    cel, cols = 300, max(1, min(6, len(notas)))
     itens = [(n, miniatura(n)) for n in notas]
     linhas = max(1, (len(itens) + cols - 1) // cols)
     W, H = cols * cel, linhas * (cel + 44)
@@ -593,9 +609,134 @@ def folha(notas, destino):
         else:
             d.text((x + 12, y + cel // 2 - 10), n["tipo"].upper(), fill=(200, 200, 200), font=fonte)
         cor = (255, 120, 90) if n.get("problema") else (230, 230, 230)
-        d.text((x + 6, y + cel + 4), f"{i + 1:02d} {n['nome'][:30]}", fill=cor, font=fonte)
+        d.text((x + 6, y + cel + 4), f"{i + 1:02d} {curto(Path(n['nome']).name, 34)}", fill=cor, font=fonte)
         d.text((x + 6, y + cel + 22), n["tipo"], fill=(150, 150, 150), font=fonte)
     f.save(destino, quality=85)
+
+
+# ---------- base visual: PNG/JPG exportado + PSD com as camadas ----------
+# O PNG exportado é a aparência certa da arte (o psd-tools não desenha tudo igual ao Photoshop: fontes, efeitos).
+# O PSD traz as peças soltas para animar. Aqui cada imagem é localizada dentro do PSD (um PSD pode ter Feed e Story
+# lado a lado) e as camadas são separadas por peça, com x/y na escala da imagem: prontas para uma cena 1080x1920.
+
+def _achar_regiao(comp, W, H, img):
+    """Acha onde img aparece em comp (o PSD desenhado). Devolve (x, y, escala, diferença 0-255) em pixels do PSD."""
+    import numpy as np
+    w, h = img.size
+    ds = max(1, max(W, H) // 300)  # busca grossa em ~300 px
+    C = np.asarray(comp.resize((max(1, W // ds), max(1, H // ds))), dtype=np.float32)
+    melhor = None
+    for esc in sorted({1.0, H / h, W / w}):
+        if w * esc > W * 1.02 or h * esc > H * 1.02 or (w * esc) * (h * esc) < 0.15 * W * H:
+            continue
+        cw, ch = max(1, round(w * esc / ds)), max(1, round(h * esc / ds))
+        I = np.asarray(img.resize((cw, ch)), dtype=np.float32)
+        for oy in range(0, max(0, C.shape[0] - ch) + 1):
+            for ox in range(0, max(0, C.shape[1] - cw) + 1):
+                d = float(np.abs(C[oy:oy + ch, ox:ox + cw] - I).mean())
+                if melhor is None or d < melhor[3]:
+                    melhor = (ox * ds, oy * ds, esc, d)
+    if melhor is None:
+        return None
+    # refino em meia resolução perto do melhor ponto
+    x0, y0, esc, _ = melhor
+    f = 2
+    C = np.asarray(comp.resize((W // f, H // f)), dtype=np.float32)
+    cw, ch = round(w * esc / f), round(h * esc / f)
+    I = np.asarray(img.resize((cw, ch)), dtype=np.float32)
+    fino = None
+    r = ds // f + 1
+    for oy in range(max(0, y0 // f - r), min(C.shape[0] - ch, y0 // f + r) + 1):
+        for ox in range(max(0, x0 // f - r), min(C.shape[1] - cw, x0 // f + r) + 1):
+            d = float(np.abs(C[oy:oy + ch, ox:ox + cw] - I).mean())
+            if fino is None or d < fino[3]:
+                fino = (ox * f, oy * f, esc, d)
+    return fino or melhor
+
+
+def casar_bases(notas, video):
+    midia = video / "midia"
+    psds = [n for n in notas if n["tipo"] == "psd" and n.get("pasta") and (Path(n["pasta"]) / "camadas.json").exists()]
+    if not psds:
+        return
+    # candidatas: imagens exportadas primeiro (PNG/JPG), depois páginas de PDF
+    cands = []
+    for n in notas:
+        if n["tipo"] in ("imagem", "heic", "raw", "pdf"):
+            for p in n["saidas"]:
+                if Path(p).suffix.lower() in (".png", ".jpg", ".jpeg") and "imagens" not in Path(p).parts:
+                    cands.append((0 if n["tipo"] != "pdf" else 1, n, Path(p)))
+    cands.sort(key=lambda c: c[0])
+    for psd in psds:
+        pasta = Path(psd["pasta"])
+        dados = json.loads((pasta / "camadas.json").read_text(encoding="utf-8"))
+        W, H = dados["largura"], dados["altura"]
+        comp = Image.open(pasta / "_inteiro.png").convert("RGB").resize((W, H))
+        pecas = []
+        for _, n, png in cands:
+            img = Image.open(png).convert("RGB")
+            achado = _achar_regiao(comp, W, H, img)
+            if not achado or achado[3] > 40:
+                continue
+            x, y, esc, dif = achado
+            reg = (x, y, img.width * esc, img.height * esc)
+            igual = next((pc for pc in pecas if abs(pc["x"] - x) < 0.05 * W and abs(pc["y"] - y) < 0.05 * H
+                          and abs(pc["largura"] - reg[2]) < 0.05 * W), None)
+            rel = png.relative_to(midia).as_posix()
+            if igual:  # mesma peça já tem base (o PNG vem antes do PDF)
+                igual.setdefault("tambem", []).append(rel)
+                n["info"] = (n.get("info") or "") + f"; confere com a peça {igual['nome']} do {psd['nome']}"
+                continue
+            nome = slug(png.stem if n["tipo"] != "pdf" else n["nome"])
+            pc = {"nome": nome, "base": rel, "x": x, "y": y, "largura": round(reg[2]), "altura": round(reg[3]),
+                  "escala": round(esc, 4), "diferenca": round(dif, 1), "tela": [img.width, img.height]}
+            pecas.append(pc)
+            n["info"] = (n.get("info") or "") + f"; **base visual** da peça {nome} do {psd['nome']} (camadas em `" + \
+                (pasta / f"camadas_{nome}.json").relative_to(midia).as_posix() + "`)"
+        if not pecas:
+            continue
+        # cada camada vai para a peça que ela ocupa (fundo grande vai para todas)
+        for c in dados["camadas"]:
+            c["pecas"] = []
+            area = max(1, c["largura"] * c["altura"])
+            for pc in pecas:
+                ix = max(0, min(c["x"] + c["largura"], pc["x"] + pc["largura"]) - max(c["x"], pc["x"]))
+                iy = max(0, min(c["y"] + c["altura"], pc["y"] + pc["altura"]) - max(c["y"], pc["y"]))
+                if ix * iy / min(area, pc["largura"] * pc["altura"]) > 0.5:
+                    c["pecas"].append(pc["nome"])
+        dados["pecas"] = pecas
+        (pasta / "camadas.json").write_text(json.dumps(dados, ensure_ascii=False, indent=2), encoding="utf-8")
+        textos, avisos = [], []
+        for pc in pecas:
+            e = pc["escala"]
+            mine = []
+            for c in dados["camadas"]:
+                if pc["nome"] in c["pecas"]:
+                    mine.append({**{k: v for k, v in c.items() if k != "pecas"},
+                                 "x": round((c["x"] - pc["x"]) / e), "y": round((c["y"] - pc["y"]) / e),
+                                 "largura": round(c["largura"] / e), "altura": round(c["altura"] / e),
+                                 "escala": round(1 / e, 4)})
+            sai = pasta / f"camadas_{pc['nome']}.json"
+            sai.write_text(json.dumps({"largura": pc["tela"][0], "altura": pc["tela"][1], "base": pc["base"],
+                                       "nota": "x/y/largura/altura em pixels da base visual; a PNG da camada está "
+                                               "na escala do PSD: desenhe com o tamanho daqui",
+                                       "camadas": mine}, ensure_ascii=False, indent=2), encoding="utf-8")
+            if sai not in psd["saidas"]:
+                psd["saidas"].append(sai)
+            t = [c["texto"] for c in mine if c.get("texto")]
+            if t:
+                textos.append(f"--- peça {pc['nome']} ({pc['tela'][0]}x{pc['tela'][1]}, base {pc['base']}) ---\n" + "\n\n".join(t))
+            if pc["diferenca"] > 12:
+                avisos.append(f"o PSD desenhado aqui difere da base {pc['base']} (diferença {pc['diferenca']}): "
+                              "fontes ou efeitos não reproduzidos; use a base como aparência e as camadas só para mover")
+        soltos = [c["texto"] for c in dados["camadas"] if c.get("texto") and not c["pecas"]]
+        if soltos:
+            textos.append("--- fora das peças ---\n" + "\n\n".join(soltos))
+        psd["texto"] = "\n\n".join(textos)
+        psd["info"] = (psd.get("info") or "") + "; peças: " + ", ".join(
+            f"{pc['nome']} = x {pc['x']}..{pc['x'] + pc['largura']}, y {pc['y']}..{pc['y'] + pc['altura']}" for pc in pecas)
+        if avisos:
+            psd["aviso"] = "; ".join(avisos)
 
 
 # ---------- tamanho e limpeza ----------
@@ -705,8 +846,9 @@ def main():
     notas = [n for n in anteriores if n["nome"] not in novos] + notas
     if not notas:
         sys.exit(f"ERRO: nada para importar em {entrada}. Passe um link, pasta ou arquivo.")
+    casar_bases(notas, video)
     salvar = [{k: ([Path(p).relative_to(video).as_posix() for p in v if str(p).startswith(str(video))] if k == "saidas"
-                   else str(v) if isinstance(v, Path) else v) for k, v in n.items()} for n in notas]
+                   else str(v) if isinstance(v, Path) else v) for k, v in n.items() if k not in ("camadas", "psd_tamanho")} for n in notas]
     registro.write_text(json.dumps(salvar, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # inventário
@@ -722,12 +864,24 @@ def main():
         if n.get("saida_bytes"):
             tam += f" → {mb(n['saida_bytes'])} extraídos"
         tam += " (original apagado)" if n.get("original_apagado") else " (original em entrada/)" if n["tipo"] in FICA_ORIGINAL else ""
-        linhas.append(f"| {i} | {n['nome']} | {n['tipo']} | {tam} | {n.get('info') or ''}{'<br>' + n['uso'] if n.get('uso') else ''} | {sai} | {n.get('problema') or ''} |")
+        linhas.append(f"| {i} | {n['nome']} | {n['tipo']} | {tam} | {n.get('info') or ''}{'<br>⚠ ' + n['aviso'] if n.get('aviso') else ''}{'<br>' + n['uso'] if n.get('uso') else ''} | {sai} | {n.get('problema') or ''} |")
     textos = [(n["nome"], n["texto"]) for n in notas if n.get("texto")]
     if textos:
         linhas += ["", "## Textos encontrados", "", "Use estes textos como fonte. Nunca invente nome, número ou data que não esteja aqui."]
         for nome, t in textos:
-            linhas += ["", f"### {nome}", "", "```", t.strip()[:4000], "```"]
+            linhas += ["", f"### {nome}", "", "```", t.strip()[:12000], "```"]
+    # vetores grandes do PSD: título em letra desenhada, logo, selo. O texto deles não é lido; olhe a base visual.
+    vet = []
+    for n in notas:
+        if n["tipo"] == "psd" and n.get("pasta") and (Path(n["pasta"]) / "camadas.json").exists():
+            d = json.loads((Path(n["pasta"]) / "camadas.json").read_text(encoding="utf-8"))
+            for c in d["camadas"]:
+                if c["tipo"] == "vetor" and c["largura"] >= 150 and c["altura"] >= 40:
+                    vet.append(f"- `{c['arquivo']}` ({c['largura']}x{c['altura']}" + (f", peça {', '.join(c['pecas'])}" if c.get("pecas") else "") + ")")
+    if vet:
+        linhas += ["", "## Em vetor (texto não lido)", "",
+                   "Estas camadas são vetor: podem ser título em letra desenhada, logo ou selo. O texto delas NÃO entra "
+                   "na lista acima: abra a PNG da camada ou a base visual e leia.", ""] + vet
     (trabalho / "inventario.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
     folha(notas, trabalho / "inventario.jpg")
     prob = [n for n in notas if n.get("problema")]
