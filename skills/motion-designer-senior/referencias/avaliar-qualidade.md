@@ -24,6 +24,10 @@ Resuma em 4–6 linhas: "cortes a cada ~1,2 s na batida, condensada branca em ca
 
 Quem dá a nota é o **agente de aprovação** (revisor separado, sem o contexto da criação; veja a `SKILL.md`). Seja duro: 9 é "eu entregaria a um cliente exigente sem pedir desculpa"; 7 é "dá para usar, mas tem defeito visível"; 5 é "parece template".
 
+### 0. Impacto (comparado com a melhor versão anterior)
+- Isso para a rolagem e dá vontade de comprar? Tem um momento que a pessoa lembraria?
+- Frente à melhor versão já mostrada: melhor, igual ou pior? **Pior reprova**, mesmo sem defeito técnico. Corrigir um defeito não pode custar o movimento, a escala ou a emoção que a versão anterior tinha.
+
 ### 1. Ideia
 - O conceito cabe numa frase e aparece na tela nos primeiros 2 segundos?
 - Dá para dizer de qual referência ou detalhe do material ele saiu?
