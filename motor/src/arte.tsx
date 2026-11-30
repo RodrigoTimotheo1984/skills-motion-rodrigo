@@ -182,3 +182,68 @@ export const Brilhos: React.FC<{ de: number; ate: number; pontos: [number, numbe
     </>
   );
 };
+
+// ---------- frase requebrada (palavras cortadas da arte por preparar_arte.py) ----------
+// Gatilho, não regra fixa: quando uma frase fica pequena e comprida no quadro, requebre em mais linhas até ela ler
+// grande e equilibrada. quebrar() testa de 1 a 6 linhas, divide as palavras por igual e fica com a quebra que dá o maior
+// corpo cabendo no espaço; empate (até 4%) fica com menos linhas. Palavras, fonte e cor continuam as da arte.
+export type Palavra = { arquivo: string; largura: number; altura: number; texto?: string | null };
+// palavras curtas de ligação: a linha não termina nelas ("...o seu nos / balcões" lê mal)
+const LIGACAO = new Set("a o as os um uma de da do das dos na no nas nos em e ou com para por pra seu sua seus suas ao à já".split(" "));
+export const quebrar = (ps: Palavra[], maxW: number, maxH: number, maxEsc = 2.4, espaco = 0.3, entrelinha = 1.12) => {
+  const altura = Math.max(...ps.map((p) => p.altura));
+  const fraca = (i: number) => LIGACAO.has((ps[i]?.texto ?? "").toLowerCase().replace(/[^\p{L}]/gu, ""));
+  const largura = (a: number, b: number) => ps.slice(a, b).reduce((s, p) => s + p.largura, 0) + (b - a - 1) * altura * espaco;
+  let melhor: { linhas: Palavra[][]; e: number } | null = null;
+  for (let n = 1; n <= Math.min(6, ps.length); n++) {
+    // divisão em n linhas que minimiza a linha mais larga (programação dinâmica)
+    const memo = new Map<string, { w: number; cortes: number[] }>();
+    const dp = (i: number, r: number): { w: number; cortes: number[] } => {
+      const ch = `${i},${r}`;
+      if (memo.has(ch)) return memo.get(ch)!;
+      let res = { w: Infinity, cortes: [] as number[] };
+      if (r === 1) res = { w: largura(i, ps.length), cortes: [] };
+      else for (let j = i + 1; j <= ps.length - r + 1; j++) {
+        const sub = dp(j, r - 1), w = Math.max(largura(i, j) * (fraca(j - 1) ? 1.25 : 1), sub.w); // custo de terminar em ligação
+        if (w < res.w) res = { w, cortes: [j, ...sub.cortes] };
+      }
+      memo.set(ch, res);
+      return res;
+    };
+    const { w, cortes } = dp(0, n);
+    const e = Math.min(maxEsc, maxW / w, maxH / (n * altura * entrelinha));
+    const lim = [0, ...cortes, ps.length];
+    const linhas = lim.slice(0, -1).map((a, k) => ps.slice(a, lim[k + 1]));
+    if (!melhor || e > melhor.e * 1.04) melhor = { linhas, e };
+  }
+  return { ...melhor!, altura, espaco, entrelinha };
+};
+
+// a frase requebrada, centrada, linha a linha (entrada em cascata); barra opcional atrás de cada linha (como na arte)
+export const FraseQuebrada: React.FC<{ f: number; de: number; palavras: Palavra[]; x: number; y: number; maxW: number; maxH: number;
+  maxEsc?: number; barra?: string | null; glow?: string }> = ({ f, de, palavras, x, y, maxW, maxH, maxEsc = 2.4, barra = null, glow = "#F3D59B" }) => {
+  const q = quebrar(palavras, maxW, maxH, maxEsc);
+  const lh = q.altura * q.e, passo = lh * q.entrelinha, esp = q.altura * q.espaco * q.e;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: maxW }}>
+      {q.linhas.map((linha, i) => {
+        const w = linha.reduce((s, p) => s + p.largura * q.e, 0) + (linha.length - 1) * esp;
+        const t = t01(f, de + i * 5, 16);
+        let cx = (maxW - w) / 2;
+        return (
+          <div key={i} style={{ position: "absolute", left: 0, top: i * passo, width: maxW, height: lh }}>
+            {barra ? <div style={{ position: "absolute", left: cx - lh * 0.25, top: lh * 0.12, width: w + lh * 0.5, height: lh * 0.82, background: barra,
+              transform: `scaleX(${t01(f, de + i * 5 - 4, 16)})`, transformOrigin: "0 50%", boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }} /> : null}
+            {linha.map((p) => {
+              const el = <Sobe key={p.arquivo} t={t} style={{ position: "absolute", left: cx, top: 0, width: p.largura * q.e + 10 }}>
+                <ComGlow src={arte(p.arquivo)} w={p.largura * q.e} h={p.altura * q.e} forca={0.3} cor={glow} />
+              </Sobe>;
+              cx += p.largura * q.e + esp;
+              return el;
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+};

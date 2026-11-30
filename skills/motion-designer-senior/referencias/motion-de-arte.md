@@ -1,6 +1,6 @@
 # Receita: motion a partir de uma arte (referência de qualidade)
 
-Esta é a estrutura do motion aprovado como referência de qualidade da equipe: chocotone Arasuper v6, 18 s, de um PSD de Story e Feed e do PNG exportado. O código está em `motor/modelo-arte/Cenas.tsx` (preencha o CONFIG) e as peças em `motor/src/arte.tsx`. O que foi tentado antes e descartado está em `../historico/2026-11-chocotone.md`.
+Esta é a estrutura do motion aprovado como referência de qualidade da equipe: chocotone Arasuper v6 (com a chamada requebrada da v7), 18 s, de um PSD de Story e Feed e do PNG exportado. O código está em `motor/modelo-arte/Cenas.tsx` (preencha o CONFIG) e as peças em `motor/src/arte.tsx`. O que foi tentado antes e descartado está em `../historico/2026-11-chocotone.md`.
 
 ## Por que funcionou
 
@@ -18,7 +18,7 @@ O cliente comparou seis versões. Ele preferiu as que tinham **espetáculo**: o 
 | 146–160 | 4,9–5,3 s | Mergulho | A câmera avança rápido (1,19→1,54x) com desfoque de movimento e assenta | O tranco do meio do vídeo; impede o "card parado" |
 | 150–320 | 5–10,7 s | Escolha | Cartão de vidro (desfoque de fundo) com a lista; cada item sobe com marcador que estoura; a mesa deriva devagar atrás, desfocada e mais escura | Lista legível sem esconder que o produto está ali |
 | 304–348 | 10,1–11,6 s | Passagem | A estrela atravessa a tela crescendo e dá um clarão | Assinatura repetida: amarra abertura e fecho |
-| 326–540 | 10,9–18 s | Ação | Chamada (barras e linhas da arte) fica **~6,5 s**; logo em spring | A ação é o objetivo: é o texto com mais tempo |
+| 326–540 | 10,9–18 s | Ação | Chamada fica **~6,5 s**, **requebrada em 3 linhas grandes** (as palavras e as barras da arte, ~1,5x a v6); logo em spring sobre o chão | A ação é o objetivo: é o texto com mais tempo e mais tamanho |
 | 392–428 | 13,1–14,3 s | Clímax | A estrela atravessa o produto **em escala de herói** (até 460 px) com clarão sobre a mesa; os pontos de luz da foto acendem em cascata e ficam acesos | O fecho precisa de um momento tão forte quanto a abertura; estrela pequena aqui "lê como reflexo" |
 | 428–520 | 14,3–17,3 s | Assinatura | A estrela descansa e pousa no logo; clarão e varredura de luz no logo | O último evento cai perto do fim: nada de 3 s mortos |
 | 326–540 | até 18 s | Respiro | A câmera avança sem parar (1,16→1,3x) | Câmera parada no fecho foi reprovada |
@@ -46,6 +46,10 @@ Pós-processamento durante todo o vídeo: bokeh em 3 planos (atrás do produto, 
 - **15 s em vez de 18:** encurte a lista (≥ 0,4 s por palavra + 1 s) e o respiro final. Nunca encurte a chamada abaixo do tempo de leitura nem tire o clímax.
 - **Cor da luz:** meça na arte. Dourado para Natal; troque para outro tema (por exemplo, branco frio ou a cor da marca).
 - **Peça horizontal ou quadrada:** o modelo é vertical 1080x1920. Use a peça vertical do PSD; se só houver Feed, a câmera tem menos espaço para descer e o mergulho fica mais curto.
+
+## Gatilho de tipografia: frase pequena e comprida
+
+Não é regra fixa de linhas: quando uma frase fica pequena e comprida no quadro, requebre em mais linhas até ela ler grande e equilibrada no frame. O `preparar_arte.py` corta cada linha da arte em palavras (`palavras` no `arte.json`, mesmo em itálico), e `FraseQuebrada` (em `motor/src/arte.tsx`) testa de 1 a 6 linhas, divide por igual, evita terminar linha em palavra de ligação ("nos", "de", "o") e fica com o maior corpo que cabe. O modelo usa isso sozinho na chamada quando, no arranjo da arte, a linha ficaria com menos de ~80 px. Vale para qualquer frase longa: título, lista, aviso. Depois de aumentar, meça os vizinhos: no chocotone, a chamada maior empurrou a mesa e o logo encostou no produto.
 
 ## Defeitos que a referência já corrigiu (não volte neles)
 

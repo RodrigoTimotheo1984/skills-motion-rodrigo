@@ -14,7 +14,7 @@ import React from "react";
 import { AbsoluteFill, Easing, Img, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Dados, Trilho, total } from "../../motor/src/Padrao";
 import {
-  Bokeh, Brilhos, Clarao, ComGlow, Escreve, Estrela, Grao, LuzQuente, PontosDeLuz, Sobe, Varredura, Vinheta, arte, expo, inOut, k, sai, suave, t01,
+  Bokeh, Brilhos, Clarao, ComGlow, Escreve, Estrela, FraseQuebrada, Grao, LuzQuente, Palavra, PontosDeLuz, Sobe, Varredura, Vinheta, arte, expo, inOut, k, sai, suave, t01,
 } from "../../motor/src/arte";
 import manifesto from "./midia/arte/arte.json";
 import pontos from "./midia/arte/pontos.json";
@@ -41,7 +41,7 @@ const CONFIG = {
 };
 // =======================================================================================================
 
-type C = { arquivo: string; x: number; y: number; largura: number; altura: number; papel?: string; linhas?: C[] };
+type C = { arquivo: string; x: number; y: number; largura: number; altura: number; papel?: string; linhas?: C[]; palavras?: Palavra[] | null; cor?: string };
 const todas: C[] = (manifesto.camadas as C[]).flatMap((c) => [c, ...((c.linhas as C[]) ?? [])]);
 const cam = (a: string): C => {
   const c = todas.find((x) => x.arquivo === a);
@@ -77,8 +77,9 @@ const camera = (f: number) => {
     const ty = f < 58 ? 0 : alvo - s * FY * k(f, [58, 100], [0, 1]);
     return { s, ty: Math.min(0, Math.max(ty, H - s * H)) };
   }
-  const s = k(f, [PASSA + 8, 540], [1.16, 1.3], Easing.bezier(0.3, 0, 0.7, 1));
-  return { s, ty: Math.max(985 - s * FY, H - s * H) };
+  // push contido: com 1,3x a borda de baixo do produto descia até o logo (chocotone v7)
+  const s = k(f, [PASSA + 8, 540], [1.16, 1.24], Easing.bezier(0.3, 0, 0.7, 1));
+  return { s, ty: Math.max(980 - s * FY, H - s * H) };
 };
 
 const Cenario: React.FC = () => {
@@ -235,12 +236,20 @@ const Fecho: React.FC = () => {
   if (f < PASSA + 4) return null;
   // a peça pode não ter chamada ou logo separados: as partes vazias somem e a estrela pousa no centro
   const g = CONFIG.chamada.length ? grupo(CONFIG.chamada, 944, 1.15) : null;
+  // gatilho: se a chamada no arranjo da arte fica pequena e comprida no quadro (linha com menos de ~80 px), ela é
+  // requebrada em mais linhas, maiores, com as mesmas palavras e barras da arte. Olhe o resultado no storyboard.
+  const textos = CONFIG.chamada.map(cam).filter((c) => c.papel !== "forma");
+  const palavrasCham = textos.flatMap((c) => c.palavras ?? []);
+  const corBarra = CONFIG.chamada.map(cam).find((c) => c.papel === "forma")?.cor ?? null;
+  const pequena = g ? Math.max(...textos.map((c) => c.altura)) * g.e < 80 : false;
+  const requebra = pequena && palavrasCham.length === textos.reduce((n, c) => n + ((c as any).texto ?? "").split(/\s+/).filter(Boolean).length, 0) && palavrasCham.length > 1;
   const L = g ? 540 - g.w / 2 : 0, T = 300;
   const lg = CONFIG.logo ? cam(CONFIG.logo) : { largura: 1, altura: 0 } as C;
-  const LW = CONFIG.logo ? Math.min(560, lg.largura * 1.6) : 0, LH = CONFIG.logo ? (LW * lg.altura) / lg.largura : 0;
+  const LW = CONFIG.logo ? Math.min(470, lg.largura * 1.6) : 0, LH = CONFIG.logo ? (LW * lg.altura) / lg.largura : 0;
   const logo = spring({ frame: f - (PASSA + 42), fps: 30, config: { damping: 15 } });
   const [A, B] = ESTRELA_FECHO;
-  const LX = 540 - LW / 2, LY = 1372;
+  // logo sobre o chão, longe do produto: confira no storyboard a folga (≥ 40 px) até o produto e o que estiver embaixo dele
+  const LX = 540 - LW / 2, LY = 1440;
   const x = k(f, [A, B, B + 8, POUSA - 20, POUSA], [-60, 930, 960, 930, LX + LW * 0.1], suave);
   const y = k(f, [A, B, B + 8, POUSA - 20, POUSA], [880, 960, 940, 980, LY + LH * 0.5], suave);
   const tam = k(f, [A, A + 10, B, B + 14, POUSA - 20, POUSA, POUSA + 12, POUSA + 30], [120, 460, 420, 200, 180, 300, 360, 0], Easing.linear);
@@ -248,7 +257,8 @@ const Fecho: React.FC = () => {
   const flashLogo = k(f, [POUSA, POUSA + 6, POUSA + 24], [0, 0.5, 0], Easing.out(Easing.quad));
   return (
     <AbsoluteFill>
-      {g && CONFIG.chamada.map((a, i) => {
+      {requebra ? <FraseQuebrada f={f} de={PASSA + 12} palavras={palavrasCham} x={80} y={280} maxW={920} maxH={300} barra={corBarra} glow={LUZ} /> : null}
+      {g && !requebra && CONFIG.chamada.map((a, i) => {
         const p = g.pos(cam(a)), t = t01(f, PASSA + 12 + i * 5, 16);
         return ehForma(a)
           ? <Img key={a} src={arte(a)} style={{ position: "absolute", left: L + p.left, top: T + p.top, width: p.width, height: p.height, transform: `scaleX(${t})`, transformOrigin: "0 50%", boxShadow: "0 8px 30px rgba(0,0,0,0.35)" }} />

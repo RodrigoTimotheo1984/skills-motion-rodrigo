@@ -44,7 +44,7 @@ Siga [`referencias/instalacao.md`](referencias/instalacao.md) (na nuvem, `bash c
 ## Regras que seguram tudo
 
 1. **Arte recebida é referência, não é o vídeo.** Nunca anime a peça pronta (cascata, zoom no card). Com os assets dela você cria cenas novas: câmera, profundidade, luz. **Teste do card:** congele qualquer quadro; se parecer o post estático, está errado.
-2. **Fiel à peça.** Cor, marca, foto, tipografia, textos e o arranjo do título não mudam. Recriar algo idêntico para ganhar resolução ou movimento pode (régua de similaridade, `comparar.py`). Acrescentar, trocar ou mudar é **sugestão**, só com OK.
+2. **Fiel à peça.** Cor, marca, foto, tipografia, palavras dos textos e o arranjo do título não mudam. A **quebra de linha e o tamanho** se adaptam ao quadro: quando uma frase ficar pequena e comprida (comum na chamada, feita para leitura parada), requebre em mais linhas até ela ler grande e equilibrada no frame, sem terminar linha em palavra de ligação, e olhe o resultado. O modelo faz isso sozinho (`FraseQuebrada`); o olho decide. Recriar algo idêntico para ganhar resolução ou movimento pode (régua de similaridade, `comparar.py`). Acrescentar, trocar ou mudar é **sugestão**, só com OK.
 3. **Não invente fato.** Nome, preço, data, sabor, prazo: só o que está no material. Se a peça não diz qual produto é qual variação, nenhum nome aponta para um produto.
 4. **Use todos os seus poderes.** Olhe cada asset em tamanho real, meça (resolução, nitidez, o que está escondido, tamanho da marca), pesquise, use as ferramentas. Não espere o cliente apontar o que você podia ver.
 5. **Emoção vem de movimento e escala.** O que fez a referência funcionar: a estrela da arte grande estourando, o título se escrevendo, a câmera descendo até o produto, o produto subindo no quadro, um mergulho rápido, luz que acende a cena no fecho, câmera que nunca para. Corrigir defeito tirando movimento piora o vídeo.
@@ -152,7 +152,8 @@ Antes de mandar (e para quem da equipe recebe):
 - [ ] Teste do card: nenhum quadro parece a peça estática.
 - [ ] Textos letra por letra iguais à arte (nome, sabores ou itens, preço, data, chamada, aviso legal).
 - [ ] Produto inteiro em todos os quadros (nada cortado, sem pedaço faltando); nítido depois do mergulho.
-- [ ] Chamada legível por pelo menos 0,4 s por palavra + 1 s; logo inteiro e legível.
+- [ ] Chamada legível por pelo menos 0,4 s por palavra + 1 s, grande no quadro (frase longa requebrada em mais linhas); logo inteiro e legível.
+- [ ] Mexeu em tamanho ou posição de um elemento? Meça o resto em tamanho real: o vizinho (produto, logo, juta) não pode encostar (folga ≥ 40 px).
 - [ ] Nada de texto acima de 270 px nem fora de 68 px das laterais (o aviso legal pequeno pode ficar embaixo).
 - [ ] Movimento até o último quadro (nada parado mais de ~2 s).
 - [ ] Notas do revisor: 9 em tudo (ou o teto combinado), e "melhor ou igual" à melhor versão anterior.

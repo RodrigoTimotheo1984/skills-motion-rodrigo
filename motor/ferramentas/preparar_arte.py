@@ -42,6 +42,58 @@ def dois_x(src, dst):
     Image.merge("RGBA", (r, g, b, a)).save(dst)
 
 
+def palavras(arte, arq2x, texto, esc_arte=2):
+    """Corta uma linha de texto (PNG em 2x) nas palavras, pelos espaços da imagem. Cada palavra mantém a altura da
+    linha inteira (alinha sozinha ao remontar). Serve para requebrar uma frase em mais linhas, maiores (a fonte da arte
+    muitas vezes só existe como imagem). Fonte itálica cobre os espaços numa projeção reta: testa inclinações e usa
+    os maiores vãos (sabendo quantas palavras a frase tem). Devolve [{arquivo, texto, largura, altura}] em px 1x."""
+    ditas = (texto or "").split()
+    if len(ditas) < 2:
+        return None
+    im = Image.open(arte / arq2x).convert("RGBA")
+    A = np.asarray(im)[..., 3] > 10
+    h, w = A.shape
+    ys, xs = np.nonzero(A)
+    melhor = None
+    for ang in (0, 6, 10, 14, 18, 22):
+        t = np.tan(np.radians(ang))
+        xr = np.round(xs + t * (ys - h / 2)).astype(int)  # endireita o itálico
+        off = -xr.min(); xr = xr + off
+        col = np.zeros(xr.max() + 1, bool); col[xr] = True
+        vaos, x = [], 0
+        while x < len(col):
+            if not col[x]:
+                ini = x
+                while x < len(col) and not col[x]: x += 1
+                if ini > 0 and x < len(col): vaos.append((x - ini, ini, x))
+            else:
+                x += 1
+        if len(vaos) < len(ditas) - 1:
+            continue
+        vaos.sort(reverse=True)
+        n = len(ditas) - 1
+        sep = vaos[n - 1][0] / max(1, vaos[n][0] if len(vaos) > n else 1)  # quanto o menor vão escolhido supera o próximo
+        if melhor is None or sep > melhor[0]:
+            melhor = (sep, t, off, sorted(v[1] + v[0] // 2 for v in vaos[:n]))
+    if not melhor or melhor[0] < 1.25:
+        return None  # não deu para separar com segurança: use a linha inteira
+    _, t, off, cortes = melhor
+    yy, xx = np.mgrid[0:h, 0:w]
+    xr = xx + t * (yy - h / 2) + off
+    lim = [-1e9] + cortes + [1e9]
+    arr = np.asarray(im)
+    saida = []
+    for n, palavra in enumerate(ditas):
+        m = (xr >= lim[n]) & (xr < lim[n + 1])
+        pedaco = arr.copy(); pedaco[..., 3] = np.where(m, pedaco[..., 3], 0)
+        cols = np.nonzero((pedaco[..., 3] > 10).any(axis=0))[0]
+        a, b = max(0, cols.min() - 2), min(w, cols.max() + 3)
+        nome = arq2x.replace("@2x.png", f"_W{n + 1}@2x.png")
+        Image.fromarray(pedaco[:, a:b]).save(arte / nome)
+        saida.append({"arquivo": nome, "texto": palavra, "largura": round((b - a) / esc_arte), "altura": round(h / esc_arte)})
+    return saida
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--video", required=True)
@@ -182,9 +234,12 @@ def main():
                         nome_l = f"t_{i:02d}_{slug(c['nome'])}_L{n_}"
                         corte.save(trab / f"_{nome_l}.png"); dois_x(trab / f"_{nome_l}.png", arte / f"{nome_l}@2x.png"); (trab / f"_{nome_l}.png").unlink()
                         ent["linhas"].append({"arquivo": f"{nome_l}@2x.png", "texto": t, "x": c["x"] + round(bx[0] / esc), "y": c["y"] + round((max(0, y0 - 2) + bx[1]) / esc),
-                                              "largura": round(corte.width / esc), "altura": round(corte.height / esc)})
+                                              "largura": round(corte.width / esc), "altura": round(corte.height / esc),
+                                              "palavras": palavras(arte, f"{nome_l}@2x.png", t)})
                 else:
                     ent["linhas_nota"] = f"{len(linhas_txt)} linhas no texto, {len(faixas)} faixas na imagem (linhas encostadas): use a camada inteira"
+            if len(linhas_txt) == 1:
+                ent["palavras"] = palavras(arte, arq, linhas_txt[0])
             manifesto.append(ent)
         elif tipo == "vetor":
             arq = f"v_{i:02d}_{slug(c['nome'])}.png"
