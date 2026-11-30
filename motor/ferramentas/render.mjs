@@ -146,7 +146,10 @@ if (a.previa) {
   folha = path.join(saida, `${a.nome}_folha.jpg`);
   remotion(bruto, ["--video-bitrate=8M", "--audio-bitrate=192k"]);
   const temAudio = dados.vo?.trechos?.length || dados.trilha?.arquivo;
-  const imagem = ["-c:v", "copy"]; // o vídeo já sai do Remotion no NVENC a 8 Mbps; aqui só o áudio é nivelado
+  // O Remotion entrega yuvj420p (cor em faixa cheia). Player e recompressão do Instagram podem ler como faixa limitada
+  // e mudar contraste e vermelho. O final sai em yuv420p, faixa padrão (tv), marcado como BT.709.
+  const imagem = ["-vf", "scale=out_range=tv:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+    "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
   const som = temAudio ? ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"] : ["-an"];
   rodar(ffmpeg, ["-v", "error", "-y", "-i", bruto, ...imagem, ...som, "-movflags", "+faststart", final]);
   fs.rmSync(bruto, { force: true });
@@ -175,8 +178,8 @@ if (a.entregar) {
   const web = path.join(destino, path.basename(final, ".mp4") + "_web.mp4");
   const seg = Math.max(1, duracao(ffprobe, final));
   const kbps = Math.max(600, Math.min(6000, Math.floor((11.5 * 8192) / seg) - 160));
-  rodar(ffmpeg, ["-v", "error", "-y", "-i", final, "-c:v", "libx264", "-preset", "medium", "-b:v", `${kbps}k`,
-    "-maxrate", `${Math.floor(kbps * 1.2)}k`, "-bufsize", `${kbps * 2}k`, "-pix_fmt", "yuv420p",
+  rodar(ffmpeg, ["-v", "error", "-y", "-i", final, "-vf", "scale=out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-b:v", `${kbps}k`,
+    "-maxrate", `${Math.floor(kbps * 1.2)}k`, "-bufsize", `${kbps * 2}k`, "-pix_fmt", "yuv420p", "-color_range", "tv",
     "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", web]);
   console.log(`entregue em: ${destino}`);
   console.log(`versão web (para mandar na conversa): ${web}  ${(fs.statSync(web).size / 1048576).toFixed(1)} MB`);
