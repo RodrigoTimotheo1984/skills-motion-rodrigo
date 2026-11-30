@@ -104,9 +104,35 @@ fs.mkdirSync(midia, { recursive: true });
 // Desenho: GPU via ANGLE no Windows e no Mac; em Linux sem placa (Codex na nuvem, servidores), "swangle" (software).
 // Para forçar, defina MOTION_GL (angle, swangle, egl, vulkan).
 const GL = process.env.MOTION_GL || (process.platform === "linux" ? "swangle" : "angle");
+// Codificador: sem placa (swangle), "if-possible" ainda tenta o h264_nvenc do ffmpeg do Remotion e quebra com
+// "Cannot load libcuda.so.1". Nesse caso vai direto para o x264. MOTION_HW força (if-possible, required, disable).
+const HW = process.env.MOTION_HW || (GL === "swangle" ? "disable" : "if-possible");
+// Navegador: o Remotion baixa o próprio chrome-headless-shell de remotion.media. Em nuvem com rede filtrada esse
+// domínio costuma estar bloqueado (e o Node não passa pelo HTTPS_PROXY), então, se o navegador do Remotion não foi
+// baixado, usa um Chrome já instalado na máquina (o do Playwright, comum nesses ambientes). MOTION_CHROME força um caminho.
+const navegador = () => {
+  if (process.env.MOTION_CHROME) return process.env.MOTION_CHROME;
+  const cache = path.join(RAIZ, "node_modules", ".remotion", "chrome-headless-shell");
+  const temProprio = fs.existsSync(cache) && fs.readdirSync(cache, { recursive: true })
+    .some((f) => /chrome-headless-shell(\.exe)?$/.test(String(f)));
+  if (temProprio) return null;
+  const casa = process.env.HOME || "";
+  const candidatos = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH && path.join(process.env.PLAYWRIGHT_BROWSERS_PATH, "chromium_headless_shell"),
+    "/opt/pw-browsers/chromium_headless_shell",
+    ...[process.env.PLAYWRIGHT_BROWSERS_PATH, path.join(casa, ".cache", "ms-playwright")].filter(Boolean).flatMap((d) =>
+      fs.existsSync(d) ? fs.readdirSync(d).filter((n) => n.startsWith("chromium_headless_shell-"))
+        .map((n) => path.join(d, n, "chrome-headless-shell-linux64", "chrome-headless-shell")) : []),
+  ].filter(Boolean);
+  const achado = candidatos.find((c) => fs.existsSync(c));
+  if (achado) console.log(`navegador do Remotion não baixado; usando ${achado}`);
+  return achado ?? null;
+};
+const CHROME = navegador();
 const remotion = (arquivo, extras) =>
   rodar(process.execPath, [cli, "render", path.join(video, "_entrada.tsx"), "Reels", arquivo, "--codec=h264", "--log=error",
-    `--public-dir=${midia}`, `--gl=${GL}`, "--hardware-acceleration=if-possible", ...extras], { cwd: RAIZ, stdio: "inherit" });
+    `--public-dir=${midia}`, `--gl=${GL}`, `--hardware-acceleration=${HW}`,
+    ...(CHROME ? [`--browser-executable=${CHROME}`] : []), ...extras], { cwd: RAIZ, stdio: "inherit" });
 
 let final, folha;
 if (a.previa) {
