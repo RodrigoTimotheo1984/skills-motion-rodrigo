@@ -1,9 +1,11 @@
 """Importa QUALQUER material para um vídeo: link do Drive, pasta, arquivo solto ou ZIP.
 
 Baixa (se for link), descompacta, abre cada arquivo pelo tipo e deixa tudo pronto para o motor:
-  <vídeo>/entrada/                 o que veio, intocado (o link baixado cai aqui)
+  <vídeo>/entrada/                 onde o link baixado cai. Depois de extraído, o original é APAGADO (um PSD de
+                                   300 MB vira ~16 MB de PNG); só vídeo fica, porque converter.mjs corta a partir dele
   <vídeo>/midia/importado/<nome>/  PNG, páginas, camadas, áudio WAV, fontes, textos extraídos
-  <vídeo>/trabalho/inventario.md   o que é cada arquivo, o que saiu dele e como usar
+  <vídeo>/trabalho/inventario.md   o que é cada arquivo, tamanho antes -> depois, o que saiu dele e como usar
+                                   (acumula entre importações; o registro fica em trabalho/inventario.json)
   <vídeo>/trabalho/inventario.jpg  folha com a miniatura de tudo: OLHE antes de criar
 
 Formatos:
@@ -193,6 +195,7 @@ def imp_psd(arq, saida, nota):
         return falta(nota, "pip install psd-tools")
     psd = PSDImage.open(arq)
     base = saida / slug(arq)
+    nota["pasta"] = base
     inteiro = psd.composite()
     if inteiro is None:
         inteiro = psd.topil()
@@ -236,6 +239,7 @@ def imp_pdf(arq, saida, nota, rotulo="página"):
     except Exception as e:
         return falta(nota, f"não abriu como PDF ({e}). Se for .ai antigo ou EPS, instale o Ghostscript ou peça o PDF")
     base = saida / slug(arq)
+    nota["pasta"] = base
     textos, imgs = [], 0
     for n, pag in enumerate(doc, 1):
         if n > 60:
@@ -362,6 +366,7 @@ def texto_xml(dados, tags=("t",)):
 
 def imp_office(arq, saida, nota):
     base = saida / slug(arq)
+    nota["pasta"] = base
     base.mkdir(parents=True, exist_ok=True)
     textos, imgs = [], 0
     with zipfile.ZipFile(arq) as z:
@@ -543,6 +548,35 @@ def folha(notas, destino):
     f.save(destino, quality=85)
 
 
+# ---------- tamanho e limpeza ----------
+
+# O original sai de entrada/ depois de extraído: um PSD de 300 MB vira ~16 MB de PNG e não serve mais para nada.
+# Vídeo fica, porque converter.mjs corta os planos a partir do bruto.
+FICA_ORIGINAL = {"video"}
+
+
+def mb(n):
+    return f"{n / 1048576:.1f} MB" if n >= 1048576 else f"{max(n, 1) / 1024:.0f} KB"
+
+
+def bytes_saida(nota):
+    arqs = {Path(p) for p in nota["saidas"]}
+    if nota.get("pasta") and Path(nota["pasta"]).is_dir():
+        arqs |= {p for p in Path(nota["pasta"]).rglob("*") if p.is_file()}
+    return sum(p.stat().st_size for p in arqs if p.is_file())
+
+
+def apagar_original(arq, entrada, nota):
+    if nota.get("problema") or nota["tipo"] in FICA_ORIGINAL or nota["tipo"] == "desconhecido":
+        return
+    arq.unlink(missing_ok=True)
+    nota["original_apagado"] = True
+    pai = arq.parent  # tira as pastas que ficaram vazias (ZIP descompactado, pasta do Drive)
+    while pai != entrada and pai.is_dir() and not any(pai.iterdir()):
+        pai.rmdir()
+        pai = pai.parent
+
+
 # ---------- principal ----------
 
 def main():
@@ -576,16 +610,23 @@ def main():
             break
         for z in pend:
             feitos.add(z)
+            tam = z.stat().st_size
             r = descompactar(z, z.with_suffix(""))
-            notas.append({"nome": z.relative_to(entrada).as_posix(), "tipo": "compactado", "saidas": [],
-                          "info": "descompactado ao lado" if r is True else None, "problema": None if r is True else r})
+            nota = {"nome": z.relative_to(entrada).as_posix(), "tipo": "compactado", "saidas": [], "entrada_bytes": tam,
+                    "info": "descompactado; o conteúdo aparece item a item" if r is True else None,
+                    "problema": None if r is True else r}
+            if r is True:
+                z.unlink(missing_ok=True)
+                nota["original_apagado"] = True
+            notas.append(nota)
 
     arquivos = sorted(p for p in entrada.rglob("*") if p.is_file() and p not in feitos
                       and not p.name.startswith(("._", "~$")) and p.name not in ("Thumbs.db", "desktop.ini", ".DS_Store")
                       and "__MACOSX" not in p.parts)
     for arq in arquivos:
         tipo = TIPO.get(arq.suffix.lower()[1:], "desconhecido")
-        nota = {"nome": arq.relative_to(entrada).as_posix(), "tipo": tipo, "saidas": [], "info": None, "problema": None}
+        nota = {"nome": arq.relative_to(entrada).as_posix(), "tipo": tipo, "saidas": [], "info": None, "problema": None,
+                "entrada_bytes": arq.stat().st_size}
         destino = saida / arq.relative_to(entrada).parent
         destino.mkdir(parents=True, exist_ok=True)
         print(f"[{tipo}] {nota['nome']}", flush=True)
@@ -596,18 +637,42 @@ def main():
                 IMPORTA[tipo](arq, destino, nota)
             except Exception as e:
                 nota["problema"] = f"falhou ao abrir: {type(e).__name__}: {e}"
+        nota["saida_bytes"] = bytes_saida(nota)
+        apagar_original(arq, entrada, nota)
         notas.append(nota)
+
+    # O inventário acumula: o que foi importado antes (e já saiu de entrada/) continua listado.
+    registro = trabalho / "inventario.json"
+    anteriores = []
+    if registro.exists():
+        try:
+            anteriores = json.loads(registro.read_text(encoding="utf-8"))
+        except Exception:
+            anteriores = []
+    novos = {n["nome"] for n in notas}
+    for n in anteriores:
+        n["saidas"] = [video / p for p in n.get("saidas", [])]
+    notas = [n for n in anteriores if n["nome"] not in novos] + notas
+    if not notas:
+        sys.exit(f"ERRO: nada para importar em {entrada}. Passe um link, pasta ou arquivo.")
+    salvar = [{k: ([Path(p).relative_to(video).as_posix() for p in v if str(p).startswith(str(video))] if k == "saidas"
+                   else str(v) if isinstance(v, Path) else v) for k, v in n.items()} for n in notas]
+    registro.write_text(json.dumps(salvar, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # inventário
     linhas = ["# Inventário do material", "",
               f"Origem: {', '.join(a.fontes) or 'entrada/'}. Folha com as miniaturas: `trabalho/inventario.jpg` (o número é a ordem desta lista).", "",
-              "| # | Arquivo | Tipo | O que é | Saídas (em midia/) | Problema |", "|---|---|---|---|---|---|"]
+              "| # | Arquivo | Tipo | Tamanho | O que é | Saídas (em midia/) | Problema |", "|---|---|---|---|---|---|---|"]
     for i, n in enumerate(notas, 1):
         sai = "<br>".join(f"`{Path(p).relative_to(video / 'midia').as_posix()}`" for p in n["saidas"][:6]
                           if str(p).startswith(str(video / "midia")))
         if len(n["saidas"]) > 6:
             sai += f"<br>+{len(n['saidas']) - 6}"
-        linhas.append(f"| {i} | {n['nome']} | {n['tipo']} | {n.get('info') or ''}{'<br>' + n['uso'] if n.get('uso') else ''} | {sai} | {n.get('problema') or ''} |")
+        tam = mb(n.get("entrada_bytes") or 0)
+        if n.get("saida_bytes"):
+            tam += f" → {mb(n['saida_bytes'])} extraídos"
+        tam += " (original apagado)" if n.get("original_apagado") else " (original em entrada/)" if n["tipo"] in FICA_ORIGINAL else ""
+        linhas.append(f"| {i} | {n['nome']} | {n['tipo']} | {tam} | {n.get('info') or ''}{'<br>' + n['uso'] if n.get('uso') else ''} | {sai} | {n.get('problema') or ''} |")
     textos = [(n["nome"], n["texto"]) for n in notas if n.get("texto")]
     if textos:
         linhas += ["", "## Textos encontrados", "", "Use estes textos como fonte. Nunca invente nome, número ou data que não esteja aqui."]
@@ -616,6 +681,11 @@ def main():
     (trabalho / "inventario.md").write_text("\n".join(linhas) + "\n", encoding="utf-8")
     folha(notas, trabalho / "inventario.jpg")
     prob = [n for n in notas if n.get("problema")]
+    apagados = [n for n in notas if n.get("original_apagado") and n["nome"] in novos]
+    if apagados:
+        antes = sum(n.get("entrada_bytes") or 0 for n in apagados if n["tipo"] != "compactado")
+        depois = sum(n.get("saida_bytes") or 0 for n in apagados)
+        print(f"originais apagados de entrada/: {len(apagados)} ({mb(antes)} → {mb(depois)} extraídos)")
     print(f"\n{len(notas)} item(ns); {len(prob)} com problema.")
     print(f"inventário: {trabalho / 'inventario.md'}")
     print(f"folha:      {trabalho / 'inventario.jpg'}")
