@@ -190,12 +190,12 @@ export const Brilhos: React.FC<{ de: number; ate: number; pontos: [number, numbe
 export type Palavra = { arquivo: string; largura: number; altura: number; texto?: string | null };
 // palavras curtas de ligação: a linha não termina nelas ("...o seu nos / balcões" lê mal)
 const LIGACAO = new Set("a o as os um uma de da do das dos na no nas nos em e ou com para por pra seu sua seus suas ao à já".split(" "));
-export const quebrar = (ps: Palavra[], maxW: number, maxH: number, maxEsc = 2.4, espaco = 0.3, entrelinha = 1.12) => {
+export const quebrar = (ps: Palavra[], maxW: number, maxH: number, maxEsc = 2.4, espaco = 0.3, entrelinha = 1.12, forcar?: number) => {
   const altura = Math.max(...ps.map((p) => p.altura));
   const fraca = (i: number) => LIGACAO.has((ps[i]?.texto ?? "").toLowerCase().replace(/[^\p{L}]/gu, ""));
   const largura = (a: number, b: number) => ps.slice(a, b).reduce((s, p) => s + p.largura, 0) + (b - a - 1) * altura * espaco;
   let melhor: { linhas: Palavra[][]; e: number } | null = null;
-  for (let n = 1; n <= Math.min(6, ps.length); n++) {
+  for (let n = forcar ?? 1; n <= Math.min(forcar ?? 6, ps.length); n++) { // forcar: testar uma quebra específica ao julgar
     // divisão em n linhas que minimiza a linha mais larga (programação dinâmica)
     const memo = new Map<string, { w: number; cortes: number[] }>();
     const dp = (i: number, r: number): { w: number; cortes: number[] } => {
@@ -221,8 +221,8 @@ export const quebrar = (ps: Palavra[], maxW: number, maxH: number, maxEsc = 2.4,
 
 // a frase requebrada, centrada, linha a linha (entrada em cascata); barra opcional atrás de cada linha (como na arte)
 export const FraseQuebrada: React.FC<{ f: number; de: number; palavras: Palavra[]; x: number; y: number; maxW: number; maxH: number;
-  maxEsc?: number; barra?: string | null; glow?: string }> = ({ f, de, palavras, x, y, maxW, maxH, maxEsc = 2.4, barra = null, glow = "#F3D59B" }) => {
-  const q = quebrar(palavras, maxW, maxH, maxEsc);
+  maxEsc?: number; barra?: string | null; glow?: string; linhas?: number }> = ({ f, de, palavras, x, y, maxW, maxH, maxEsc = 2.4, barra = null, glow = "#F3D59B", linhas }) => {
+  const q = quebrar(palavras, maxW, maxH, maxEsc, 0.3, 1.12, linhas);
   const lh = q.altura * q.e, passo = lh * q.entrelinha, esp = q.altura * q.espaco * q.e;
   return (
     <div style={{ position: "absolute", left: x, top: y, width: maxW }}>

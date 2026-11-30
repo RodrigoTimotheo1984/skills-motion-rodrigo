@@ -154,7 +154,15 @@ if (a.quadros) {
     arquivos.length === 1 ? "[0:v]scale=540:-2" // hstack precisa de 2 entradas ou mais
       : arquivos.map((_, i) => `[${i}:v]scale=540:-2[v${i}]`).join(";") + ";" + arquivos.map((_, i) => `[v${i}]`).join("") + `hstack=inputs=${arquivos.length}`,
     "-frames:v", "1", "-q:v", "3", sb]);
-  console.log(`storyboard: ${arquivos.length} quadros em ${pasta}\nlado a lado: ${sb}`);
+  // a mesma folha com guias, para JULGAR posição e quebra de texto (não é regra: é o que a interface cobre):
+  // vermelho = interface do Reels/Stories (texto essencial entre 270 e 1500); azul = recorte 4:5 do feed e da grade
+  // do perfil (y 285 a 1635); amarelo = 68 px das laterais. Na folha (540 de largura) as medidas valem a metade.
+  const guias = path.join(pasta, "storyboard_guias.jpg");
+  const linhas = [[135, "red"], [750, "red"], [142, "0x3fa9ff"], [817, "0x3fa9ff"]]
+    .map(([y, c]) => `drawbox=x=0:y=${y}:w=iw:h=2:color=${c}@0.9:t=fill`).join(",");
+  const colunas = arquivos.map((_, i) => `drawbox=x=${i * 540 + 34}:y=0:w=2:h=ih:color=yellow@0.6:t=fill,drawbox=x=${i * 540 + 504}:y=0:w=2:h=ih:color=yellow@0.6:t=fill`).join(",");
+  rodar(ffmpeg, ["-v", "error", "-y", "-i", sb, "-vf", `${linhas},${colunas}`, "-q:v", "3", guias]);
+  console.log(`storyboard: ${arquivos.length} quadros em ${pasta}\nlado a lado: ${sb}\ncom guias (área segura e recorte 4:5): ${guias}`);
   process.exit(0);
 }
 
