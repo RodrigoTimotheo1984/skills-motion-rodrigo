@@ -235,6 +235,21 @@ def imp_raw(arq, saida, nota):
     nota["saidas"].append(salvar_png(Image.fromarray(rgb), saida / f"{slug(arq)}.png"))
 
 
+def vetor_dentro(dados, nivel=0):
+    """Devolve o PDF/AI de um objeto inteligente. Às vezes o vetor está dentro de um PSB (objeto dentro de objeto)."""
+    if dados[:5] == b"%PDF-":
+        return dados
+    if dados[:4] == b"8BPS" and nivel < 4:
+        import io
+        from psd_tools import PSDImage
+        for l in PSDImage.open(io.BytesIO(dados)).descendants():
+            if l.kind == "smartobject":
+                achado = vetor_dentro(l.smart_object.data, nivel + 1)
+                if achado:
+                    return achado
+    return None
+
+
 def imp_psd(arq, saida, nota):
     try:
         from psd_tools import PSDImage
@@ -273,7 +288,35 @@ def imp_psd(arq, saida, nota):
                 vetor = camada.smart_object.filetype in ("pdf", "ai", "svg", "eps") or "vetor" in camada.name.lower()
             except Exception:
                 vetor = "vetor" in camada.name.lower()
-        camadas.append({"arquivo": nome, "nome": camada.name, "tipo": "vetor" if vetor else camada.kind,
+        alta = None
+        if vetor and fitz is not None:
+            # guarda o vetor original (PDF/AI do objeto inteligente) e uma PNG 4x: título, logo e ornamento em close
+            # ficam nítidos. Sem isso, o PSD apagado leva junto a única cópia em vetor.
+            try:
+                dados_so = vetor_dentro(camada.smart_object.data)
+                if dados_so is None:
+                    raise ValueError("sem vetor")
+                (base / "vetores").mkdir(exist_ok=True)
+                pdf = base / "vetores" / f"{i:02d}_{slug(camada.name)}.pdf"
+                pdf.write_bytes(dados_so)
+                doc = fitz.open(pdf)
+                pag = doc[0]
+                zoom = max(1.0, 4 * camada.width / max(pag.rect.width, 1))
+                zoom = min(zoom, 6000 / max(pag.rect.width, pag.rect.height, 1))
+                png4 = base / "vetores" / f"{i:02d}_{slug(camada.name)}@4x.png"
+                pag.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=True).save(png4)
+                # só vale se for a mesma figura da camada: máscara, cor sobreposta ou recorte no PSD mudam o resultado
+                import numpy as np
+                a4 = np.asarray(Image.open(png4).convert("RGBA").resize(im.size))[..., 3].astype(np.float32)
+                a1 = np.asarray(im.convert("RGBA"))[..., 3].astype(np.float32)
+                if float(np.abs(a4 - a1).mean()) > 12:
+                    png4.unlink()
+                    alta = None
+                else:
+                    alta = f"vetores/{png4.name}"
+            except Exception:
+                alta = None
+        camadas.append({"arquivo": nome, "nome": camada.name, "tipo": "vetor" if vetor else camada.kind, "alta": alta,
                         "x": camada.left, "y": camada.top, "largura": camada.width, "altura": camada.height,
                         "opacidade": round(camada.opacity / 255, 3), "texto": texto})
     (base / "camadas.json").write_text(json.dumps({"largura": psd.width, "altura": psd.height, "camadas": camadas},
