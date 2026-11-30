@@ -14,7 +14,7 @@ import React from "react";
 import { AbsoluteFill, Easing, Img, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Dados, Trilho, total } from "../../motor/src/Padrao";
 import {
-  Bokeh, Brilhos, Clarao, ComGlow, Escreve, Estrela, FraseQuebrada, Grao, LuzQuente, Palavra, PontosDeLuz, Sobe, Varredura, Vinheta, arte, expo, inOut, k, sai, suave, t01,
+  Bokeh, Brilhos, Clarao, ComGlow, Entrada, Escreve, Estrela, FraseEmPartes, FraseQuebrada, Grao, LuzQuente, Palavra, PontosDeLuz, Sobe, Varredura, Vinheta, arte, expo, inOut, k, sai, suave, t01,
 } from "../../motor/src/arte";
 import manifesto from "./midia/arte/arte.json";
 import pontos from "./midia/arte/pontos.json";
@@ -39,7 +39,11 @@ const CONFIG = {
   // midia/arte/arte.json como uma camada a mais: { "papel": "texto", "arquivo": "...", "x", "y", "largura", "altura" }
   brilhos: ["estrela.png"], // ornamentos pequenos da arte que piscam em volta dos textos
   // ajustes para JULGAR alternativas no storyboard (render.mjs --quadros, olhe storyboard_guias.jpg): null = automático
-  ajustes: { chamadaY: null as number | null, chamadaAltura: 270, chamadaLinhas: null as number | null, logoY: null as number | null },
+  ajustes: { chamadaY: null as number | null, chamadaAltura: 270, chamadaLinhas: null as number | null, logoY: null as number | null,
+    // como a chamada aparece (escolha de design: sobe, palavra, linha, escala, luz, escreve) e se entra em partes:
+    // chamadaPartes = índices de palavra onde cada parte termina (ex.: [4]); null = a frase inteira de uma vez.
+    // Em partes, cada uma fica o tempo de leitura dela: confira se a duração do video.json comporta a soma.
+    entradaChamada: "sobe" as Entrada, chamadaPartes: null as number[] | null },
 };
 // =======================================================================================================
 
@@ -245,6 +249,7 @@ const Fecho: React.FC = () => {
   const corBarra = CONFIG.chamada.map(cam).find((c) => c.papel === "forma")?.cor ?? null;
   const pequena = g ? Math.max(...textos.map((c) => c.altura)) * g.e < 80 : false;
   const requebra = pequena && palavrasCham.length === textos.reduce((n, c) => n + ((c as any).texto ?? "").split(/\s+/).filter(Boolean).length, 0) && palavrasCham.length > 1;
+  const partes = !!CONFIG.ajustes.chamadaPartes?.length && palavrasCham.length > 1;
   const L = g ? 540 - g.w / 2 : 0, T = CONFIG.ajustes.chamadaY ?? 300;
   const lg = CONFIG.logo ? cam(CONFIG.logo) : { largura: 1, altura: 0 } as C;
   const LW = CONFIG.logo ? Math.min(470, lg.largura * 1.6) : 0, LH = CONFIG.logo ? (LW * lg.altura) / lg.largura : 0;
@@ -259,9 +264,11 @@ const Fecho: React.FC = () => {
   const flashLogo = k(f, [POUSA, POUSA + 6, POUSA + 24], [0, 0.5, 0], Easing.out(Easing.quad));
   return (
     <AbsoluteFill>
-      {requebra ? <FraseQuebrada f={f} de={PASSA + 12} palavras={palavrasCham} x={80} y={CONFIG.ajustes.chamadaY ?? 300} maxW={920}
-        maxH={CONFIG.ajustes.chamadaAltura} barra={corBarra} glow={LUZ} linhas={CONFIG.ajustes.chamadaLinhas ?? undefined} /> : null}
-      {g && !requebra && CONFIG.chamada.map((a, i) => {
+      {partes ? <FraseEmPartes f={f} de={PASSA + 12} palavras={palavrasCham} cortes={CONFIG.ajustes.chamadaPartes!} x={80} y={CONFIG.ajustes.chamadaY ?? 300}
+        maxW={920} maxH={CONFIG.ajustes.chamadaAltura} barra={corBarra} glow={LUZ} entrada={CONFIG.ajustes.entradaChamada} /> : null}
+      {requebra && !partes ? <FraseQuebrada f={f} de={PASSA + 12} palavras={palavrasCham} x={80} y={CONFIG.ajustes.chamadaY ?? 300} maxW={920}
+        maxH={CONFIG.ajustes.chamadaAltura} barra={corBarra} glow={LUZ} linhas={CONFIG.ajustes.chamadaLinhas ?? undefined} entrada={CONFIG.ajustes.entradaChamada} /> : null}
+      {g && !requebra && !partes && CONFIG.chamada.map((a, i) => {
         const p = g.pos(cam(a)), t = t01(f, PASSA + 12 + i * 5, 16);
         return ehForma(a)
           ? <Img key={a} src={arte(a)} style={{ position: "absolute", left: L + p.left, top: T + p.top, width: p.width, height: p.height, transform: `scaleX(${t})`, transformOrigin: "0 50%", boxShadow: "0 8px 30px rgba(0,0,0,0.35)" }} />
