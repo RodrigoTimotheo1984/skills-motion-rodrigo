@@ -38,6 +38,34 @@ npm run mostruario   # videos/_mostruario-efeitos/saida/_previa.mp4 (todos os ef
 
 Instalação completa, com placa de vídeo, Python e as skills: [`skills/motion-designer-senior/referencias/instalacao.md`](skills/motion-designer-senior/referencias/instalacao.md).
 
+## Rodar no Codex na web (sem instalar nada no computador)
+
+O Codex na web (https://chatgpt.com/codex) roda o agente num computador na nuvem, com este repositório. O vídeo sai lá e volta para você num pull request do GitHub.
+
+**Uma vez só, para preparar o ambiente:**
+
+1. Em https://chatgpt.com/codex, conecte o GitHub e libere o acesso ao repositório (o seu fork ou cópia deste).
+2. Em **Settings > Environments**, crie um ambiente para o repositório.
+3. Em **Setup script**, cole: `bash codex/setup.sh`. Ele instala ffmpeg, as bibliotecas que o Chrome do Remotion precisa, as dependências do motor e o Chrome headless.
+4. Em **Agent internet access**, ligue e libere ao menos `fonts.googleapis.com` e `fonts.gstatic.com` (a fonte do motor vem de lá na hora do render). Se for mandar material por link, libere também o site do link (por exemplo `drive.google.com` e `drive.usercontent.google.com`).
+
+**A cada vídeo**, abra uma tarefa no modo **Code** e escreva, por exemplo:
+
+```
+Leia AGENTS.md. Faça um Reels de 20 s sobre <assunto>, com estes textos: <...>.
+Material: <link público do Drive ou imagens anexadas>. Referência: <link>.
+Mostre o roteiro e o conceito antes de renderizar.
+```
+
+Quando aprovar, ele renderiza com `--entregar` e o vídeo e a folha de quadros vão para `entregas/<vídeo>/`. Peça **Create PR**, abra o pull request no GitHub, clique no `.mp4` e em **Download**.
+
+Cuidados:
+
+- **Sem placa de vídeo na nuvem:** o render é por software (`swangle`). Um vídeo de 20 s leva cerca de 1 a 3 minutos.
+- **Repositório público expõe tudo o que entra nele.** Para trabalho de cliente, crie uma cópia **privada** (botão **Use this template** ou um repositório privado novo com estes arquivos) e use essa no Codex.
+- **Material grande:** o Codex web aceita imagens anexadas na conversa. Vídeo bruto vai por link público (com o domínio liberado no passo 4) ou num commit da cópia privada.
+- **O pull request:** depois de baixar, você pode fechá-lo sem juntar, para o repositório não guardar vídeos.
+
 ## O que tem aqui
 
 ### A skill

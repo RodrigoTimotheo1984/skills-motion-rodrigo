@@ -3,6 +3,7 @@
 // Prévia (meia resolução, rápida):   node motor/ferramentas/render.mjs --video <pasta> --previa
 // Final (1080x1920, ~8 Mbps, -14 LUFS): node motor/ferramentas/render.mjs --video <pasta> --nome AAAA-MM-DD_assunto_reels_v1
 // Só conferir os dados, sem renderizar: node motor/ferramentas/render.mjs --video <pasta> --conferir
+// Na nuvem (Codex web): acrescente --entregar para copiar o vídeo e a folha para entregas/<vídeo>/ (vai para o git).
 //
 // Se a pasta do vídeo tiver Cenas.tsx (exportando "Video" e "total"), ele é usado no lugar da composição padrão.
 // Saída em <vídeo>/saida. A folha de conferência tem 16 quadros espalhados pelo vídeo.
@@ -85,9 +86,12 @@ const ffprobe = achar("ffprobe");
 const saida = path.join(video, "saida");
 fs.mkdirSync(saida, { recursive: true });
 fs.mkdirSync(midia, { recursive: true });
+// Desenho: GPU via ANGLE no Windows e no Mac; em Linux sem placa (Codex na nuvem, servidores), "swangle" (software).
+// Para forçar, defina MOTION_GL (angle, swangle, egl, vulkan).
+const GL = process.env.MOTION_GL || (process.platform === "linux" ? "swangle" : "angle");
 const remotion = (arquivo, extras) =>
   rodar(process.execPath, [cli, "render", path.join(video, "_entrada.tsx"), "Reels", arquivo, "--codec=h264", "--log=error",
-    `--public-dir=${midia}`, "--gl=angle", "--hardware-acceleration=if-possible", ...extras], { cwd: RAIZ, stdio: "inherit" });
+    `--public-dir=${midia}`, `--gl=${GL}`, "--hardware-acceleration=if-possible", ...extras], { cwd: RAIZ, stdio: "inherit" });
 
 let final, folha;
 if (a.previa) {
@@ -113,3 +117,12 @@ rodar(ffmpeg, ["-v", "error", "-y", "-i", final, "-vf",
   "-frames:v", "1", "-fps_mode", "passthrough", "-pix_fmt", "yuvj420p", "-q:v", "3", folha]);
 console.log(`${final}  ${duracao(ffprobe, final).toFixed(1)} s  ${(fs.statSync(final).size / 1048576).toFixed(1)} MB`);
 console.log(`folha de conferência: ${folha}`);
+
+// --entregar: copia o vídeo e a folha para entregas/<vídeo>/, pasta que vai para o git.
+// Serve para quem roda na nuvem (Codex na web) baixar o resultado pelo GitHub.
+if (a.entregar) {
+  const destino = path.join(RAIZ, "entregas", path.basename(video));
+  fs.mkdirSync(destino, { recursive: true });
+  for (const arq of [final, folha]) fs.copyFileSync(arq, path.join(destino, path.basename(arq)));
+  console.log(`entregue em: ${destino}`);
+}

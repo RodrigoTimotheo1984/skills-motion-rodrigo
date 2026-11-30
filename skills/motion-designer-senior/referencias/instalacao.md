@@ -27,6 +27,10 @@ npm run exemplo
 
 Se já existir outro projeto Remotion na mesma versão no computador, não precisa baixar tudo de novo: aponte `node_modules` para o dele (Windows: `New-Item -ItemType Junction -Path node_modules -Target <outro>\node_modules`; Mac: `ln -s <outro>/node_modules node_modules`).
 
+## 2b. Na nuvem (Codex na web)
+
+O ambiente se prepara com `bash codex/setup.sh` (passo a passo no README, seção "Rodar no Codex na web"). Lá não há placa: o `render.mjs` usa `--gl=swangle` sozinho em Linux. Entregue com `--entregar`.
+
 ## 3. Placa de vídeo
 
 O `render.mjs` já pede ao Remotion o desenho na GPU (`--gl=angle`) e o codificador de hardware (`--hardware-acceleration=if-possible` com `--video-bitrate`). O `converter.mjs` usa NVENC quando há placa NVIDIA e volta para x264 quando não há. Não troque `--video-bitrate` por `--crf`: o crf desliga o codificador de hardware.
