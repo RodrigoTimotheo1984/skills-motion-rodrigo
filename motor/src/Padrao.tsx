@@ -25,6 +25,8 @@ export type Dados = {
   vo?: { arquivo: string; trechos: { de: number; ate: number; em: number }[] };
   // Trilha: baixa sob a narração, mais alta a partir de sobeEm. Sem narração, usa volumeSemVoz.
   trilha?: { arquivo: string; inicio?: number; volume?: number; volumeSemVoz?: number; volumeFinal?: number; sobeEm?: number };
+  // Efeitos sonoros já posicionados no tempo do vídeo (gerados por sons.mjs). Começa no quadro 0.
+  sons?: { arquivo: string; volume?: number };
   cenas: Cena[];
 };
 
@@ -74,6 +76,7 @@ export const Trilho: React.FC<{ dados: Dados; children: React.ReactNode }> = ({ 
             }}
           />
         ) : null}
+        {dados.sons?.arquivo ? <Audio src={staticFile(dados.sons.arquivo)} volume={dados.sons.volume ?? 0.6} /> : null}
         {children}
         {f < inicioFechamento ? <Selo /> : null}
         {f < inicioFechamento ? <BarraMarca /> : null}

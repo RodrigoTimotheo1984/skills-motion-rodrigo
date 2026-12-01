@@ -4,7 +4,7 @@ Kit para um agente de IA (Claude Code, Codex ou outro que leia skills) fazer **v
 
 São três peças:
 
-1. **A skill `motion-designer-senior`**: põe o agente no papel de motion designer sênior. Explica como pedir e estudar referências, como transformar o material num conceito próprio (e não num template), o passo a passo da produção e como avaliar se ficou bom antes de mostrar.
+1. **A skill `motion-designer`**: põe o agente no papel de motion designer de produtora (a versão anterior, `motion-designer-senior`, continua em `skills/`). Explica como pedir e estudar referências, como transformar o material num conceito próprio (e não num template), o passo a passo da produção e como avaliar se ficou bom antes de mostrar.
 2. **Um motor em [Remotion](https://www.remotion.dev)**: peças de tipografia, cenas prontas, transições e 14 efeitos, com ferramentas para converter a filmagem, medir a locução, renderizar na placa de vídeo e conferir o resultado.
 3. **Um catálogo de projetos externos** que valem estudo, com créditos e o que aproveitar de cada um.
 
@@ -16,8 +16,8 @@ São três peças:
 
    ```
    Clone https://github.com/RodrigoTimotheo1984/skills-motion-rodrigo, siga
-   skills/motion-designer-senior/referencias/instalacao.md para instalar tudo o que faltar
-   e rode "npm run exemplo" para testar. Depois leia skills/motion-designer-senior/SKILL.md:
+   skills/motion-designer/referencias/instalacao.md para instalar tudo o que faltar
+   e rode "npm run exemplo" para testar. Depois leia skills/motion-designer/SKILL.md:
    a partir de agora você é o motion designer sênior desse kit.
    ```
 
@@ -38,7 +38,7 @@ node motor/ferramentas/clipes_de_teste.mjs --video _exemplo-conceito
 node motor/ferramentas/render.mjs --video _exemplo-conceito --previa
 ```
 
-Instalação completa, com placa de vídeo, Python e as skills: [`skills/motion-designer-senior/referencias/instalacao.md`](skills/motion-designer-senior/referencias/instalacao.md).
+Instalação completa, com placa de vídeo, Python e as skills: [`skills/motion-designer/referencias/instalacao.md`](skills/motion-designer/referencias/instalacao.md).
 
 ## Rodar na nuvem (sem instalar nada no computador)
 
@@ -70,11 +70,12 @@ Cuidados:
 
 | Arquivo | O que ensina |
 |---|---|
-| [`SKILL.md`](skills/motion-designer-senior/SKILL.md) | O papel (motion designer sênior), as regras e o fluxo em 9 etapas: receber, perguntar só o que falta, roteiro e conceito, imagens, áudio, montar, prévia, final, registrar |
-| [`referencias/instalacao.md`](skills/motion-designer-senior/referencias/instalacao.md) | Tudo o que instalar, com links e comandos, para o agente fazer sozinho |
-| [`referencias/avaliar-qualidade.md`](skills/motion-designer-senior/referencias/avaliar-qualidade.md) | Como fazer o raio-x das referências e a nota de 0 a 10 em 8 critérios (ideia, gancho, leitura, movimento, ritmo, imagem, som, marca) |
-| [`referencias/oficio.md`](skills/motion-designer-senior/referencias/oficio.md) | Como não ficar genérico, curvas e tempos, tipografia, cor e tratamento da filmagem, composição vertical, efeitos, som |
-| [`referencias/tipos-e-formato.md`](skills/motion-designer-senior/referencias/tipos-e-formato.md) | Tipos de vídeo, o formato do `video.json` e como criar uma cena sob medida |
+| [`SKILL.md`](skills/motion-designer/SKILL.md) | O papel (motion designer de produtora), as regras e o fluxo em 9 etapas com três paradas: roteiro, quadros-chave parados e prévia |
+| [`referencias/instalacao.md`](skills/motion-designer/referencias/instalacao.md) | Tudo o que instalar, com links e comandos, para o agente fazer sozinho |
+| [`referencias/revisao.md`](skills/motion-designer/referencias/revisao.md) | Raio-x das referências, folhas de revisão e nota de 1 a 10 em 8 critérios, em no mínimo 3 rodadas |
+| [`referencias/roteiro.md`](skills/motion-designer/referencias/roteiro.md) | Guia de estilo, roteiro com folha de batidas, ficha de personagem, especificação por estados |
+| [`referencias/oficio.md`](skills/motion-designer/referencias/oficio.md) | Como não ficar genérico, curvas e tempos, tipografia, cor e tratamento da filmagem, composição vertical, efeitos, som |
+| [`referencias/tipos-e-formato.md`](skills/motion-designer/referencias/tipos-e-formato.md) | Tipos de vídeo, o formato do `video.json` e como criar uma cena sob medida |
 
 ### O motor (`motor/`)
 

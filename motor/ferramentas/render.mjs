@@ -3,6 +3,9 @@
 // Prévia (meia resolução, rápida):   node motor/ferramentas/render.mjs --video <pasta> --previa
 // Final (1080x1920, ~8 Mbps, -14 LUFS): node motor/ferramentas/render.mjs --video <pasta> --nome AAAA-MM-DD_assunto_reels_v1
 // Só conferir os dados, sem renderizar: node motor/ferramentas/render.mjs --video <pasta> --conferir
+// Só quadros parados (portão antes de animar): --quadros 0,45,120  ou  --quadros batidas (tempos fortes de
+//   trabalho/batidas.json)  ou  --quadros cenas (meio de cada cena). Gera saida/_quadros.jpg em meia resolução,
+//   sem renderizar o vídeo. Até 24 quadros.
 // Na nuvem: acrescente --entregar para copiar o vídeo, uma versão web (<= ~12 MB) e a folha para entregas/<vídeo>/
 // (ignorada pelo git). O agente devolve o _web.mp4 pela própria conversa (anexo ou Artifact), nunca por commit.
 //
@@ -69,13 +72,14 @@ if (trechos != null && !Array.isArray(trechos)) {
   if (fimAnterior > t) erros.push(`narração termina no quadro ${fimAnterior}, depois do fim do vídeo (${t})`);
 }
 if (dados.trilha?.arquivo) existe(dados.trilha.arquivo, "trilha");
+if (dados.sons?.arquivo) existe(dados.sons.arquivo, "efeitos sonoros");
 
 console.log(`${path.basename(video)}: ${dados.cenas?.length ?? 0} cenas, ${t} quadros = ${(t / 30).toFixed(1)} s`);
 console.log(`cortes nos quadros: ${inicios.slice(1).join(", ")}`);
 avisos.forEach((m) => console.log("AVISO: " + m));
 if (erros.length) sair("video.json com problemas:\n- " + erros.join("\n- "));
 if (a.conferir) process.exit(0);
-if (!a.previa && (!a.nome || a.nome === true)) sair("Informe --nome para o render final, ou use --previa.");
+if (!a.previa && !a.quadros && (!a.nome || a.nome === true)) sair("Informe --nome para o render final, ou use --previa.");
 
 // ---- entrada do Remotion para este vídeo ----
 const proprio = fs.existsSync(path.join(video, "Cenas.tsx"));
@@ -109,6 +113,47 @@ const remotion = (arquivo, extras) =>
   rodar(process.execPath, [cli, "render", path.join(video, "_entrada.tsx"), "Reels", arquivo, "--codec=h264", "--log=error",
     `--public-dir=${midia}`, `--gl=${GL}`, "--hardware-acceleration=if-possible", ...extras], { cwd: RAIZ, stdio: "inherit" });
 
+// --quadros: quadros parados em meia resolução, montados numa folha em ordem (da esquerda para a direita,
+// de cima para baixo); a lista impressa no fim diz qual quadro é cada posição. Cada quadro é um "remotion still",
+// por isso a lista é limitada a 24.
+if (a.quadros) {
+  let lista;
+  if (a.quadros === "cenas") lista = dados.cenas.map((c, i) => inicios[i] + Math.floor(c.duracao / 2));
+  else if (a.quadros === "batidas") {
+    const arq = path.join(video, "trabalho", "batidas.json");
+    if (!fs.existsSync(arq)) sair(`Falta ${arq}. Rode antes: python motor/ferramentas/batidas.py --video <pasta> --audio <faixa>`);
+    const b = JSON.parse(fs.readFileSync(arq, "utf8"));
+    lista = b.quadros?.fortes ?? []; // um quadro em cada tempo forte, como o batidas.jpg do revisar.mjs
+  } else lista = String(a.quadros).split(",").map((x) => parseInt(x, 10));
+  lista = [...new Set(lista.filter((q) => Number.isInteger(q) && q >= 0 && q < t))].sort((x, y) => x - y);
+  if (!lista.length) sair("Nenhum quadro válido em --quadros.");
+  if (lista.length > 24) {
+    console.log(`AVISO: ${lista.length} quadros; ficam os 24 primeiros. Para o resto, passe a lista à mão.`);
+    lista = lista.slice(0, 24);
+  }
+  const pasta = path.join(saida, "_quadros");
+  fs.rmSync(pasta, { recursive: true, force: true });
+  fs.mkdirSync(pasta, { recursive: true });
+  lista.forEach((q, i) => {
+    rodar(process.execPath, [cli, "still", path.join(video, "_entrada.tsx"), "Reels", path.join(pasta, `q${String(i).padStart(3, "0")}.png`),
+      `--frame=${q}`, "--scale=0.5", "--log=error", `--public-dir=${midia}`, `--gl=${GL}`], { cwd: RAIZ, stdio: "inherit" });
+  });
+  const colunas = Math.min(6, lista.length);
+  const linhas = Math.ceil(lista.length / colunas);
+  const saidaFolha = path.join(saida, "_quadros.jpg");
+  rodar(ffmpeg, ["-v", "error", "-y", "-framerate", "1", "-i", path.join(pasta, "q%03d.png"), "-vf",
+    `scale=270:-2,tile=${colunas}x${linhas}:padding=6:color=white`, "-frames:v", "1", "-q:v", "3", saidaFolha]);
+  console.log(`quadros, na ordem da folha: ${lista.join(", ")}`);
+  console.log(`folha de quadros parados: ${saidaFolha} (um PNG por quadro em ${pasta})`);
+  if (a.entregar) {
+    const destino = path.join(RAIZ, "entregas", path.basename(video));
+    fs.mkdirSync(destino, { recursive: true });
+    fs.copyFileSync(saidaFolha, path.join(destino, "_quadros.jpg"));
+    console.log(`entregue em: ${destino}`);
+  }
+  process.exit(0);
+}
+
 let final, folha;
 if (a.previa) {
   final = path.join(saida, "_previa.mp4");
@@ -119,7 +164,7 @@ if (a.previa) {
   final = path.join(saida, `${a.nome}.mp4`);
   folha = path.join(saida, `${a.nome}_folha.jpg`);
   remotion(bruto, ["--video-bitrate=8M", "--audio-bitrate=192k"]);
-  const temAudio = dados.vo?.trechos?.length || dados.trilha?.arquivo;
+  const temAudio = dados.vo?.trechos?.length || dados.trilha?.arquivo || dados.sons?.arquivo;
   const imagem = ["-c:v", "copy"]; // o vídeo já sai do Remotion no NVENC a 8 Mbps; aqui só o áudio é nivelado
   const som = temAudio ? ["-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"] : ["-an"];
   rodar(ffmpeg, ["-v", "error", "-y", "-i", bruto, ...imagem, ...som, "-movflags", "+faststart", final]);
